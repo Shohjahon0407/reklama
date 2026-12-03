@@ -18,7 +18,7 @@ from panel.api import actions as api_actions
 from panel.api import read as api_read
 from panel.data.db import CoreUnavailable, DataUnavailable
 from panel.pages import actions as page_actions
-from panel.pages import extra, media, tv, views
+from panel.pages import extra, media, tv, tv_live, views
 from panel.settings import Settings, load_settings
 from panel.web import render
 
@@ -90,6 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(views.router)
     app.include_router(media.router)
     app.include_router(extra.router)
+    app.include_router(tv_live.router)
     app.include_router(tv.router)
     app.include_router(page_actions.router)
     app.include_router(api_read.router)

@@ -13,7 +13,9 @@ from panel.data.knowledge import source_files
 SOURCES = len(source_files(KNOWLEDGE_SRC))  # the real knowledge base grows; count it, don't pin it
 
 PAGES = {
-    "/": ["Telegram skani", "Yadro", "Tahlil navbatida"],
+    "/": ["Televideniyadagi qonun buzilgan reklamalar", "Ijtimoiy tarmoqlardagi qonun buzilgan reklamalar",
+          'href="/tv?view=confirmed#roliklar"', 'href="/findings?tab=confirmed"'],
+    "/monitoring": ["Telegram skani", "Yadro", "Tahlil navbatida"],
     "/system-status": ["Parser", "Yadro", "Disk", "Oxirgi voqealar", "Yangi post kanal_a/103"],
     "/partials/status": ['id="status"', "every 15s"],
     "/channels": ["@kanal_a", "Kanal B", "veb-ko&#39;rinish o&#39;chiq", "Kanal qo'shish", "doiradan tashqari",
@@ -46,6 +48,19 @@ def test_page(client, url):
         assert needle in r.text, needle
 
 
+def test_shared_navigation_links_home_to_other_sections(client):
+    home = client.get("/").text
+    assert 'aria-controls="workspace-navigation"' in home
+    assert 'id="workspace-navigation"' in home
+    assert 'href="/" aria-current="page"' in home
+    for destination in ("/tv", "/tv/live", "/findings", "/feed", "/channels", "/yadro", "/settings"):
+        assert f'href="{destination}"' in home
+
+    monitoring = client.get("/monitoring").text
+    assert 'href="/settings" aria-current="location"' in monitoring
+    assert 'id="operator"' in monitoring
+
+
 def test_unknown_item_and_source(client):
     assert client.get("/items/nope").status_code == 404
     assert client.get("/sources/nope/modda_1").status_code == 404
@@ -62,7 +77,7 @@ def test_pages_without_core_db(fx, settings, url):
 def test_core_missing_is_explained(fx, settings):
     fx.core_db.unlink()
     c = TestClient(create_app(settings))
-    for url in ("/", "/violations", "/costs", f"/items/{ITEM_AD}"):
+    for url in ("/monitoring", "/violations", "/costs", f"/items/{ITEM_AD}"):
         assert "Yadro hali natija yozmagan" in c.get(url).text, url
     feed = c.get("/feed?risk=high").text
     assert "hisobga olinmadi" in feed and "7 ta post" in feed

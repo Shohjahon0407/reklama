@@ -1,22 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Bosh sahifa{% endblock %}
-{% block content %}
-<div class="page-heading monitoring-heading">
-  <h1>Bosh sahifa</h1>
-  {% if not settings.read_only and status.scan_available %}
-  <form class="inline-form scan-action" hx-post="/actions/scans" hx-include="#operator"
-        hx-target="#action-msg" hx-disabled-elt="find button" hx-indicator="#scan-submit">
-    <button type="submit">Hozir skan qilish <span aria-hidden="true">↻</span></button>
-    <span id="scan-submit" class="htmx-indicator muted">So'rov yuborilmoqda…</span>
-  </form>
-  {% endif %}
-</div>
-<div id="action-msg" role="status"></div>
-<form class="inline-filter surface" method="get" action="/" aria-label="Natijalar sanasi">
-  <label>Sana <input type="date" name="day" value="{{ day }}" max="{{ today }}" required style="width:auto;margin:0"></label>
-  <button type="submit">Ko'rsatish</button>
-  <a href="/"{% if day == today %} aria-current="page"{% endif %}>Bugun</a>
-  <a href="/?day={{ yesterday }}"{% if day == yesterday %} aria-current="page"{% endif %}>Kecha</a>
-</form>
-{% include "partials/monitoring.html" %}
+
+{% macro card(gate, href, title, label, count) %}
+<a class="landing-card landing-card--{{ gate }}" href="{{ href }}" aria-labelledby="heading-{{ gate }}"
+   aria-describedby="activity-{{ gate }}">
+  <div class="landing-art" aria-hidden="true">
+    <div class="landing-orbit"></div>
+    {% if gate == 'tv' %}
+    <div class="landing-screen"><div class="landing-play"></div></div>
+    {% else %}
+    <div class="landing-phone"></div>
+    <div class="landing-message landing-message--first"></div>
+    <div class="landing-message landing-message--second"></div>
+    {% endif %}
+  </div>
+  <div class="landing-card-content">
+    <h2 id="heading-{{ gate }}">{{ title }}</h2>
+    <div class="landing-card-bottom">
+      <div class="landing-activity" id="activity-{{ gate }}">
+        <span data-analysis-gate="{{ gate }}"{% if count %} data-active{% endif %} class="landing-metric">
+          <span class="landing-dot" aria-hidden="true"></span>
+          <span data-analysis-count aria-live="polite">{{ '—' if count is none else count }}</span>
+        </span>
+        <span class="landing-metric-label">{{ label }}</span>
+      </div>
+      <span class="landing-arrow" aria-hidden="true"></span>
+    </div>
+  </div>
+</a>
+{% endmacro %}
+
+{% block workspace %}
+<main class="landing" id="main-content" tabindex="-1"{% if not settings.read_only %} data-home-activity="/api/home-activity"{% endif %}>
+  <h1 class="landing-sr-only">Bosh sahifa</h1>
+  <div class="landing-grid">
+    {{ card('tv', '/tv?view=confirmed#roliklar', 'Televideniyadagi qonun buzilgan reklamalar', 'Tahlildagi roliklar', activity.tv) }}
+    {{ card('telegram', '/findings?tab=confirmed', 'Ijtimoiy tarmoqlardagi qonun buzilgan reklamalar', 'Tahlildagi Telegram postlari', activity.telegram) }}
+  </div>
+</main>
 {% endblock %}

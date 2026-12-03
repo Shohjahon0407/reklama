@@ -1,5 +1,5 @@
 {% set d = data %}
-<div id="tv-progress" {% if not settings.read_only %}hx-get="/partials/tv-progress{% if requested_day %}?day={{ requested_day }}{% endif %}"
+<div id="tv-progress" {% if not settings.read_only %}hx-get="/partials/tv-progress{{ query({}, day=requested_day, channel=d.filters.get('channel')) }}"
      hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
   <div class="section-heading">
     <h2>Jarayon</h2>

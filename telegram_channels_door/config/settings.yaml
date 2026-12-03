@@ -45,7 +45,7 @@ videos:
   budget_minutes: 10
 
 daemon:
-  interval_minutes: 15
+  interval_minutes: 0.5
 
 # Channel tiers (channels.yaml `tier:`; a channel without one is off):
 #   high     every cycle; text, images and videos (up to videos.max_mb)

@@ -3,8 +3,9 @@
 # stage: rollout order (1 now, 2 after stage 1 works, 3 if time allows).
 channels:
   - {channel_id: 74, slug: zortv,    title: "ZO'R TV HD",    enabled: true,  stage: 1}
-  - {channel_id: 73, slug: sevimli,  title: "Sevimli TV HD", enabled: false, stage: 2}
+  - {channel_id: 73, slug: sevimli,  title: "Sevimli TV HD", enabled: true,  stage: 2, note: "arxivi yo'q: jonli HLS"}
+  - {channel_id: 8,  slug: bolajon,  title: "Bolajon",       enabled: true,  stage: 2, note: "arxivi yo'q: jonli HLS; bolalar kanali"}
   - {channel_id: 15, slug: my5,      title: "MY5 HD",        enabled: false, stage: 3}
   - {channel_id: 16, slug: milliy,   title: "Milliy TV HD",  enabled: false, stage: 3}
-  - {channel_id: 10, slug: futboltv, title: "Futbol TV",     enabled: false, stage: 3, note: "bukmeker reklamasi"}
+  - {channel_id: 10, slug: futboltv, title: "Futbol TV",     enabled: true,  stage: 2, note: "bukmeker reklamasi"}
   - {channel_id: 5,  slug: sportuz,  title: "Sport UZ HD",   enabled: false, stage: 3, note: "bukmeker reklamasi"}

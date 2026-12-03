@@ -38,18 +38,21 @@ def _review_signal(r: Reader) -> str:
     return "COALESCE(v.confirmed, 0) = 0" if r.core.has_column("violations", "confirmed") else "1 = 1"
 
 
-def _ads(r: Reader, include_scope: bool = False) -> str:
+def _ads(r: Reader, include_scope: bool = False, include_unclassified_confirmed: bool = False) -> str:
     analysis_review = "a.needs_review = 1" if r.core.has_column("analyses", "needs_review") else "0 = 1"
+    confirmed_signal = f"EXISTS(SELECT 1 FROM core.violations v WHERE v.analysis_id = a.id AND {_confirmed(r)})"
+    ad = "a.is_ad = 1"
+    if include_unclassified_confirmed:
+        ad = f"({ad} OR (a.is_ad IS NULL AND {confirmed_signal}))"
     return f"""
         WITH {CURRENT_ANALYSES_CTE}, ads AS (
             SELECT a.id AS analysis_id, a.finished_at, i.id AS item_id, i.source_id,
-                   EXISTS(SELECT 1 FROM core.violations v
-                          WHERE v.analysis_id = a.id AND {_confirmed(r)}) AS confirmed,
+                   {confirmed_signal} AS confirmed,
                    CASE WHEN {analysis_review} OR EXISTS(SELECT 1 FROM core.violations v
                           WHERE v.analysis_id = a.id AND {_review_signal(r)}) THEN 1 ELSE 0 END AS review
             FROM cur JOIN core.analyses a ON a.id = cur.id
             JOIN items i ON i.id = a.item_id AND i.gate = a.gate
-            WHERE a.is_ad = 1 AND {r.core.scope_filter("a", include_scope)}
+            WHERE a.gate = 'telegram' AND {ad} AND {r.core.scope_filter("a", include_scope)}
         )
     """
 
@@ -81,7 +84,7 @@ def findings(r: Reader, view, tab: str, channel: str | None, page: int, include_
         return result
     if tab not in ("confirmed", "review"):
         raise ValueError("unsupported findings tab")
-    cte = _ads(r, include_scope)
+    cte = _ads(r, include_scope, include_unclassified_confirmed=(tab == "confirmed"))
     time_filter = "AND a.finished_at >= :since" if since is not None else ""
     params = {"since": timefmt.db_time(since).removesuffix(".000000")} if since is not None else {}
     if before is not None:
@@ -118,12 +121,10 @@ def findings(r: Reader, view, tab: str, channel: str | None, page: int, include_
         SELECT v.* FROM core.violations v
         WHERE v.analysis_id IN ({clause}) AND {signal} ORDER BY v.id
     """, bound):
-        refs = [view.ref(x) for x in (jload(row["source_refs"], []) or []) if isinstance(x, str)]
+        refs = [view.citation(x) for x in (jload(row["source_refs"], []) or []) if isinstance(x, str)]
         result["reasons"].setdefault(row["analysis_id"], []).append({
             "id": row["id"], "rule": view.rule_title(row["rule_id"]) or row["rule_id"],
-            "category": row["category"], "severity": row["severity"], "explanation": row["explanation"],
-            "quote": row["evidence_quote"], "source_verified": row["source_verified"],
-            "verified_evidence": row["verified_evidence"], "refs": refs,
+            "explanation": row["explanation"], "refs": refs,
         })
     return result
 

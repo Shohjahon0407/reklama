@@ -1,36 +1,99 @@
 {% extends "base.html" %}
 {% block title %}TV reklama{% endblock %}
 {% macro verdict_badge(c) %}
-  {% set a = c.analysis %}
-  {% if c.verdict == "risk" %}<span class="badge {{ a.risk_level }}">xavf: {{ a.risk_level|label('risk') }}</span>
-  {% elif c.verdict == "ad" %}<span class="badge ok">toza</span>
+  {% if c.confirmed %}<span class="badge err">Qonun buzilishi aniqlandi</span>
+  {% elif c.review %}<span class="badge warn">Tekshiruv kerak</span>
+  {% elif c.verdict == "ad" %}<span class="badge ok">Buzilish aniqlanmadi</span>
   {% elif c.verdict == "promo" %}<span class="badge">reklama emas</span>
   {% else %}<span class="badge warn">tahlil kutilmoqda</span>{% endif %}
 {% endmacro %}
-{% macro thumb(c) %}
-  {% if c.clip_path %}
-  <button type="button" class="tv-thumb" data-play="/tv/media/{{ c.clip_path }}"
-          data-title="Rolik #{{ c.id }}{% if c.advertiser %} · {{ c.advertiser }}{% endif %}" aria-label="Rolik #{{ c.id }} ni ko'rish">
-    {% if c.thumb_path %}<img src="/tv/media/{{ c.thumb_path }}" alt="" loading="lazy">{% endif %}<span aria-hidden="true">▶</span>
-  </button>
-  {% endif %}
-{% endmacro %}
+{% macro play_link(path, title, text) %}<a class="secondary small-button" role="button" href="/tv/media/{{ path }}" target="_blank" rel="noopener"
+   data-play="/tv/media/{{ path }}" data-title="{{ title }}">{{ text }}</a>{% endmacro %}
 {% block content %}
 {% set d = data %}
 <div class="page-heading">
   <h1>TV reklama</h1>
-  <span class="muted">itv.uz arxivi · {% for c in d.channels if c.is_active %}{{ c.title }}{% if not loop.last %}, {% endif %}{% else %}kanal yo'q{% endfor %}</span>
 </div>
 {% if not d.available %}
 <p class="notice warning">{{ d.message }}</p>
 {% else %}
 {% set s = d.summary %}
+{% set f = d.filters %}
 <form class="inline-filter surface" method="get" action="/tv" aria-label="Efir kuni">
+  {% if f.view == 'confirmed' %}<input type="hidden" name="view" value="confirmed">{% endif %}
   <label>Efir kuni <input type="date" name="day" value="{{ d.day }}" required style="width:auto;margin:0"></label>
+  {% if d.channel_rows|length > 1 or f.channel %}
+  <label>Kanal
+    <select name="channel" style="width:auto;margin:0">
+      <option value="">hammasi</option>
+      {% for ch in d.channel_rows %}<option value="{{ ch.slug }}"{% if f.channel == ch.slug %} selected{% endif %}>{{ ch.title }} ({{ ch.spots }})</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
   <button type="submit">Ko'rsatish</button>
-  {% for day in d.days[:7] %}<a href="/tv?day={{ day }}"{% if day == d.day %} aria-current="page"{% endif %}>{{ day.strftime('%d.%m') }}</a> {% endfor %}
+  {% for day in d.days[:7] %}<a href="/tv?day={{ day }}{% if f.view == 'confirmed' %}&amp;view=confirmed{% endif %}{% if f.channel %}&amp;channel={{ f.channel }}{% endif %}"{% if day == d.day %} aria-current="page"{% endif %}>{{ day.strftime('%d.%m') }}</a> {% endfor %}
 </form>
 
+{% set unfiltered = not d.filtered and f.view == 'all' %}
+<section class="surface tv-filters" id="roliklar" aria-label="Roliklar filtri">
+  <nav class="view-tabs" aria-label="Holat bo'yicha">
+    {% for key, title, n in [('all', 'Hammasi', s.creatives), ('confirmed', 'Buzilish aniqlangan', s.confirmed),
+                             ('risk', 'Tekshiruv kerak', s.review),
+                             ('ads', 'Reklama', s.verdicts.get('risk', 0) + s.verdicts.get('ad', 0)),
+                             ('promo', 'Reklama emas', s.verdicts.get('promo', 0)), ('pending', 'Tahlil kutilmoqda', s.verdicts.get('pending', 0))] %}
+    {% if key != 'pending' or n %}
+    <a href="{{ query(params, day=d.day|string, view=(key if key != 'all' else None)) }}#roliklar"{% if f.view == key %} aria-current="page"{% endif %}>{{ title }} <span class="muted">{{ n }}</span></a>
+    {% endif %}
+    {% endfor %}
+  </nav>
+  <details class="tv-filter-details"{% if d.filtered %} open{% endif %}>
+    <summary>Filtrlar</summary>
+    <form class="tv-filter-form" method="get" action="/tv#roliklar">
+    <input type="hidden" name="day" value="{{ d.day }}">
+    {% if f.view != 'all' %}<input type="hidden" name="view" value="{{ f.view }}">{% endif %}
+    {% if f.channel %}<input type="hidden" name="channel" value="{{ f.channel }}">{% endif %}
+    {% if f.risk %}<input type="hidden" name="risk" value="{{ f.risk }}">{% endif %}
+    <label>Buzilgan qoida
+      <select name="rule">
+        <option value="">hammasi</option>
+        {% for rule, n in s.rules %}
+        <option value="{{ rule }}"{% if f.rule == rule %} selected{% endif %}>{{ rule }} ({{ n }}){% if s.rule_titles.get(rule) %} · {{ s.rule_titles[rule]|truncate(55) }}{% endif %}</option>
+        {% endfor %}
+        {% if f.rule and f.rule not in s.rule_titles %}<option value="{{ f.rule }}" selected>{{ f.rule }}</option>{% endif %}
+      </select>
+    </label>
+    <label>Turkum
+      <select name="category">
+        <option value="">hammasi</option>
+        {% for cat, n in s.categories %}
+        <option value="{{ cat }}"{% if f.category == cat %} selected{% endif %}>{{ cat }} ({{ n }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Qidirish
+      <input type="search" name="q" value="{{ f.q }}" placeholder="reklama beruvchi, matn yoki #38">
+    </label>
+    <button type="submit">Ko'rsatish</button>
+    {% if not unfiltered %}<a class="small" href="/tv?day={{ d.day }}{% if f.channel %}&amp;channel={{ f.channel }}{% endif %}#roliklar">Filtrni tozalash</a>{% endif %}
+    </form>
+  </details>
+</section>
+
+<div class="section-heading">
+  <h2>Roliklar ({{ d.creatives|length }}{% if not unfiltered %} / {{ s.creatives }}{% endif %})</h2>
+</div>
+{% if d.creatives %}
+<div class="tv-spots">
+{% for c in d.creatives %}
+{% include "partials/tv_spot.html" %}
+{% endfor %}
+</div>
+{% else %}
+<p class="muted">Bu filtr bo'yicha rolik yo'q.{% if not unfiltered %} <a href="/tv?day={{ d.day }}{% if f.channel %}&amp;channel={{ f.channel }}{% endif %}#roliklar">Filtrni tozalash</a>{% endif %}</p>
+{% endif %}
+
+<details class="surface disclosure tv-archive-details">
+<summary>Efir tafsilotlari</summary>
 <section class="metric-grid" aria-label="Kun xulosasi">
   <div class="metric-card">
     <span class="metric-label">Reklama vaqti</span>
@@ -42,10 +105,10 @@
     <strong class="metric-value">{{ s.creatives|num }}</strong>
     <span class="muted">{{ s.airings|num }} marta efirga chiqqan</span>
   </div>
-  <div class="metric-card{% if s.verdicts.get('risk') %} attention{% endif %}">
-    <span class="metric-label">Tekshiruv kerak</span>
-    <strong class="metric-value">{{ s.verdicts.get('risk', 0) }} <span>rolik</span></strong>
-    <span class="muted">{{ s.violations }} ta qoida belgisi · toza {{ s.verdicts.get('ad', 0) }} · reklama emas {{ s.verdicts.get('promo', 0) }}{% if s.verdicts.get('pending') %} · kutilmoqda {{ s.verdicts.pending }}{% endif %}</span>
+  <div class="metric-card{% if s.confirmed %} risk-metric{% endif %}">
+    <span class="metric-label"><a href="/tv?day={{ d.day }}{% if f.channel %}&amp;channel={{ f.channel }}{% endif %}&amp;view=confirmed#roliklar">Buzilish aniqlangan</a></span>
+    <strong class="metric-value">{{ s.confirmed }} <span>rolik</span></strong>
+    <span class="muted">Tekshiruv kerak · {{ s.review }}</span>
   </div>
   <div class="metric-card{% if s.max_hour and s.max_hour.pct > 20 %} attention{% endif %}">
     <span class="metric-label">Eng yuqori soatlik ulush</span>
@@ -57,75 +120,38 @@
     {% endif %}
   </div>
 </section>
+{% if d.channel_rows|length > 1 %}
+<div class="scroll table-surface tv-table-wrap" role="region" aria-labelledby="tv-channels-heading" tabindex="0">
+<table class="data-table tv-table">
+  <caption id="tv-channels-heading"><strong>Kanallar bo'yicha</strong> <span class="muted">· {{ d.day.strftime('%d.%m') }}, kanal nomini bosing — sahifa faqat shu kanalni ko'rsatadi</span></caption>
+  <thead><tr><th>Kanal</th><th>Noyob roliklar</th><th>Buzilish aniqlangan</th><th>Tekshiruv kerak</th><th>Tahlil kutilmoqda</th><th>Reklama vaqti</th><th>Yozuv</th></tr></thead>
+  <tbody>
+  {% for ch in d.channel_rows %}
+  <tr{% if f.channel == ch.slug %} aria-current="true"{% endif %}>
+    <td><a href="/tv?day={{ d.day }}&amp;channel={{ ch.slug }}"><strong>{{ ch.title }}</strong></a></td>
+    <td>{{ ch.spots }} <span class="muted small">· {{ ch.airings }} marta efirda</span></td>
+    <td>{% if ch.confirmed %}<a href="/tv?day={{ d.day }}&amp;channel={{ ch.slug }}&amp;view=confirmed#roliklar"><strong>{{ ch.confirmed }}</strong></a>{% else %}0{% endif %}</td>
+    <td>{% if ch.review %}<a href="/tv?day={{ d.day }}&amp;channel={{ ch.slug }}&amp;view=risk#roliklar"><strong>{{ ch.review }}</strong></a>{% else %}0{% endif %}</td>
+    <td>{{ ch.pending or '—' }}</td>
+    <td>{{ ch.ad_seconds|dur }} <span class="muted small">· {{ ch.blocks }} blok</span></td>
+    <td>{% if ch.recording %}<span class="badge ok">yozilmoqda</span> {% endif %}{{ ch.recorded }} ta yozuv{% if ch.last %}, oxirgisi {{ (ch.last|hms)[:5] }} gacha{% endif %}{% if ch.failed %} <span class="warn-text small">· xato {{ ch.failed }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
 {% if s.advertisers %}
 <p class="small"><strong>Eng ko'p efirga chiqqanlar:</strong>
   {% for name, n in s.advertisers %}{{ name }} <span class="muted">({{ n }})</span>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 {% endif %}
 
-{% if d.risky %}
-<div class="section-heading"><h2>Tekshiruv kerak ({{ d.risky|length }})</h2>
-  <span class="muted">{% for rule, n in s.rules %}{{ rule }} ×{{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</span></div>
-<table class="data-table tv-table">
-  <thead><tr><th></th><th>Rolik</th><th>Reklama beruvchi</th><th>Xavf</th><th>Belgilar</th><th>Efir</th></tr></thead>
-  <tbody>
-  {% for c in d.risky %}
-  {% set a = c.analysis %}
-  <tr id="risk-{{ c.id }}">
-    <td>{{ thumb(c) }}</td>
-    <td><a href="#spot-{{ c.id }}">#{{ c.id }}</a><div class="muted small">{{ c.duration_sec|dur }}</div></td>
-    <td><strong>{{ c.advertiser or "aniqlanmadi" }}</strong><div class="muted small">{{ a.categories|join(', ') or '—' }}</div></td>
-    <td>{{ verdict_badge(c) }}</td>
-    <td class="small">
-      {% for v in a.violations %}
-      <div><span class="badge {{ v.severity }}">{{ v.rule_id }}</span>
-        {% if v.evidence_quote %}«{{ v.evidence_quote[:160] }}»{% endif %}
-        {% if not v.verified_evidence %}<span class="muted">· dalil tasdiqlanmagan</span>{% endif %}</div>
-      {% endfor %}
-      {% if a.summary_uz %}<div class="muted">{{ a.summary_uz }}</div>{% endif %}
-    </td>
-    <td>{{ c.today_total }} marta<div class="muted small">jami {{ c.airings_count }}</div></td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% endif %}
-
 <div class="section-heading">
-  <h2>Roliklar ({{ d.creatives|length }}{% if d.view != 'all' %} / {{ s.creatives }}{% endif %})</h2>
-  <nav class="view-tabs" aria-label="Rolik filtri">
-    {% for key, title in [('all', 'Hammasi'), ('risk', 'Tekshiruv kerak'), ('ads', 'Reklama'), ('promo', 'Reklama emas')] %}
-    <a href="/tv?day={{ d.day }}&amp;view={{ key }}#roliklar"{% if d.view == key %} aria-current="page"{% endif %}>{{ title }}</a>
-    {% endfor %}
-  </nav>
-</div>
-{% if d.creatives %}
-<table class="data-table tv-table" id="roliklar">
-  <thead><tr><th></th><th>Rolik</th><th>Reklama beruvchi</th><th>Turkum</th><th>Xulosa</th><th>Shu kuni</th><th>Efir vaqti</th></tr></thead>
-  <tbody>
-  {% for c in d.creatives %}
-  {% set a = c.analysis %}
-  <tr id="spot-{{ c.id }}">
-    <td>{{ thumb(c) }}</td>
-    <td>#{{ c.id }}<div class="muted small">{{ c.duration_sec|dur }}</div></td>
-    <td>{% if c.advertiser %}<strong>{{ c.advertiser }}</strong>{% else %}<span class="muted">aniqlanmadi</span>{% endif %}
-      {% if a and a.summary_uz %}<div class="muted small clamp">{{ a.summary_uz }}</div>{% endif %}</td>
-    <td class="small">{{ (a.categories|join(', ') if a else '') or '—' }}</td>
-    <td>{{ verdict_badge(c) }}</td>
-    <td><strong>{{ c.today_total }}</strong> marta<div class="muted small">jami {{ c.airings_count }}{% if c.channels_count > 1 %}, {{ c.channels_count }} kanal{% endif %}</div></td>
-    <td class="small">{{ (c.first_aired_at|hms)[:5] }} – {{ (c.last_aired_at|hms)[:5] }}</td>
-  </tr>
-  {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p class="muted">Bu filtr bo'yicha rolik yo'q.</p>
-{% endif %}
-
-<div class="section-heading">
-  <h2>Reklama bloklari ({{ d.blocks|length }})</h2>
+  <h2 id="tv-blocks-heading">Reklama bloklari ({{ d.blocks|length }})</h2>
   {% if s.blocks_without_spots %}<span class="muted">{{ s.blocks_without_spots }} ta blokda rolik ajratilmadi (bir martalik yoki qisqa bo'lak)</span>{% endif %}
 </div>
 {% if d.blocks %}
+<div class="scroll table-surface tv-table-wrap" role="region" aria-labelledby="tv-blocks-heading" tabindex="0">
 <table class="data-table tv-table">
   <thead><tr><th>Vaqt</th><th>Davom.</th><th>Ko'rsatuv</th><th>Roliklar</th><th></th></tr></thead>
   <tbody>
@@ -134,19 +160,20 @@
     <td>{{ b.start_at|hms }} – {{ b.end_at|hms }}<div class="muted small">{{ b.channel }}</div></td>
     <td>{{ b.duration|dur }}</td>
     <td class="small">{{ b.programme or '—' }}</td>
-    <td>{% for sp in b.spots %}<a class="chip {{ sp.risk if sp.verdict == 'risk' else sp.verdict }}" href="#spot-{{ sp.id }}">{{ sp.advertiser or 'rolik' }} #{{ sp.id }}</a>{% else %}<span class="muted small">rolik ajratilmadi</span>{% endfor %}</td>
-    <td>{% if b.clip_path %}<button type="button" class="secondary small-button" data-play="/tv/media/{{ b.clip_path }}"
-          data-title="Blok {{ b.start_at|hms }} · {{ b.channel }}">▶ Ko'rish</button>{% endif %}</td>
+    <td>{% for sp in b.spots %}<a class="chip {{ sp.risk if sp.verdict == 'risk' else sp.verdict }}" href="{% if not unfiltered %}/tv?day={{ d.day }}{% if f.channel %}&amp;channel={{ f.channel }}{% endif %}{% endif %}#spot-{{ sp.id }}">{{ sp.advertiser or 'rolik' }} #{{ sp.id }}</a>{% else %}<span class="muted small">rolik ajratilmadi</span>{% endfor %}</td>
+    <td>{% if b.clip_path %}{{ play_link(b.clip_path, 'Blok ' ~ (b.start_at|hms) ~ ' · ' ~ b.channel, "▶ Ko'rish") }}{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="muted">Bu kun uchun blok hali yo'q: yozuv tugagach `process` ularni ajratadi.</p>
 {% endif %}
 
-<div class="section-heading"><h2>27-modda: soatlik reklama ulushi</h2></div>
+<div class="section-heading"><h2 id="tv-hourly-heading">27-modda: soatlik reklama ulushi</h2></div>
 {% if d.hours %}
+<div class="scroll table-surface tv-table-wrap" role="region" aria-labelledby="tv-hourly-heading" tabindex="0">
 <table class="data-table tv-table">
   <thead><tr><th>Kanal</th><th>Soat</th><th>Reklama</th><th>Yozilgan</th><th>Ulush</th><th>Holat</th></tr></thead>
   <tbody>
@@ -166,13 +193,15 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 <p class="muted small">Hukm emas: blok ichida kanalning o'z anonslari ham bo'lishi mumkin (27-modda bo'yicha istisno). Sutkalik 15% chegara butun sutka yozilmagani uchun o'lchanmaydi.</p>
 {% else %}
 <p class="muted">To'liq soat hali o'lchanmagan.</p>
 {% endif %}
 
 {% if d.recordings %}
-<div class="section-heading"><h2>Xom yozuvlar ({{ d.recordings|length }})</h2></div>
+<div class="section-heading"><h2 id="tv-recordings-heading">Xom yozuvlar ({{ d.recordings|length }})</h2></div>
+<div class="scroll table-surface tv-table-wrap" role="region" aria-labelledby="tv-recordings-heading" tabindex="0">
 <table class="data-table tv-table">
   <thead><tr><th>Kanal</th><th>Vaqt</th><th>Davom.</th><th>Holat</th><th></th></tr></thead>
   <tbody>
@@ -182,26 +211,29 @@
     <td>{{ r.start_at|hms }} – {{ r.end_at|hms }}</td>
     <td>{{ r.duration_sec|dur }}</td>
     <td>{{ r.mode }} · {% if r.processed_at %}qayta ishlangan{% else %}{{ r.status }}{% endif %}</td>
-    <td><button type="button" class="secondary small-button" data-play="/tv/media/{{ r.path }}"
-          data-title="Xom yozuv {{ r.start_at|hms }} · {{ r.channel }}">▶ Ko'rish</button>
-        <a class="small" href="/tv/media/{{ r.path }}" target="_blank" rel="noopener">alohida oynada</a></td>
+    <td>{{ play_link(r.path, 'Xom yozuv ' ~ (r.start_at|hms) ~ ' · ' ~ r.channel, "▶ Ko'rish") }}</td>
   </tr>
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 
 <details class="surface disclosure tv-progress-box">
   <summary>Jarayon: yozish va qayta ishlash holati</summary>
   {% include "partials/tv_progress.html" %}
 </details>
+</details>
 
 <dialog id="tv-player" aria-labelledby="tv-player-title">
-  <div class="section-heading">
-    <strong id="tv-player-title">Video</strong>
-    <form method="dialog"><button type="submit" class="secondary small-button" aria-label="Yopish">✕</button></form>
-  </div>
-  <video controls playsinline preload="none"></video>
+  <article>
+    <div class="section-heading">
+      <strong id="tv-player-title">Video</strong>
+      <form method="dialog"><button type="submit" class="secondary small-button">✕ Yopish</button></form>
+    </div>
+    <video controls playsinline preload="none"></video>
+    <p class="small"><a id="tv-player-open" href="#" target="_blank" rel="noopener">Alohida oynada ochish ↗</a></p>
+  </article>
 </dialog>
 {% endif %}
 {% endblock %}

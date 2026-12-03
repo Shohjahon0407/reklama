@@ -66,9 +66,13 @@
     <div class="row-badges">
       <span class="badge {{ 'err' if item.analysis_status == 'error' else ('ok' if item.analysis_status == 'done' else '') }}">{{ item.analysis_status|label('analysis_status') }}</span>
       {% if current_analysis and current_analysis.status == 'done' %}
-      <span class="badge {{ current_analysis.risk_level or 'none' }}">Xavf {{ current_analysis.risk_level|label('risk') }}</span>
-      {% if current_analysis.needs_review %}<span class="badge warn">inspektor tekshiruvi kerak</span>{% endif %}
-      {% if current_analysis.is_ad %}<span class="badge ad">reklama</span>{% endif %}
+      {% if current_analysis.violations|selectattr('confirmed')|list %}
+      <span class="badge err">Qonun buzilishi aniqlandi</span>
+      {% elif current_analysis.needs_review or current_analysis.violations %}
+      <span class="badge warn">Tekshiruv kerak</span>
+      {% elif current_analysis.is_ad %}
+      <span class="badge ok">Buzilish aniqlanmadi</span>
+      {% endif %}
       {% if current_analysis.stale %}<span class="badge warn">eski versiya tahlili</span>{% endif %}
       {% endif %}
       {% if item.is_edited %}<span class="badge warn">tahrirlangan</span>{% endif %}
@@ -88,7 +92,7 @@
   {% endif %}
   {% if current_analysis and current_analysis.needs_review %}
   <div class="review">
-    <strong>Tekshiruv sabablari</strong>
+    <strong>Inspektor tekshiruvi kerak</strong>
     {% if current_analysis.review_reasons %}<ul>{% for reason in current_analysis.review_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
   </div>
   {% endif %}

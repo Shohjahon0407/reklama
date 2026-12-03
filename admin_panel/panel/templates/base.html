@@ -1,23 +1,23 @@
 {% set navigation = [
-  ("/", "Bosh sahifa", []), ("/channels", "Kanallar", []), ("/feed", "Manbalar", ["/items"]),
-  ("/findings", "Buzilishlar", ["/violations", "/evidence"]), ("/tv", "TV reklama", []),
+  ("/", "Bosh sahifa", []), ("/tv", "TV reklama", []), ("/tv/live", "TV jonli", []),
+  ("/findings", "Telegram", ["/violations", "/evidence"]), ("/feed", "Manbalar", ["/items"]), ("/channels", "Kanallar", []),
   ("/yadro", "Yadro", []),
-  ("/settings", "Sozlamalar", ["/system-status", "/runs", "/costs", "/sources", "/rules",
+  ("/settings", "Sozlamalar", ["/monitoring", "/system-status", "/runs", "/costs", "/sources", "/rules",
                                "/registries", "/funnel", "/eval", "/digests", "/reports"])
 ] %}
 <!doctype html>
-<html lang="uz" data-theme="light">
+<html lang="uz" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
 <title>{% block title %}Panel{% endblock %} · Monitoring</title>
 <link rel="stylesheet" href="/static/vendor/pico-2.0.6.min.css">
-<link rel="stylesheet" href="/static/panel.css">
+<link rel="stylesheet" href="/static/panel.css?v={{ asset_v() }}">
 <script src="/static/vendor/htmx-2.0.4.min.js" defer></script>
-<script src="/static/panel.js" defer></script>
+<script src="/static/panel.js?v={{ asset_v() }}" defer></script>
 </head>
-<body>
+<body{% if path == '/tv' or path.startswith('/tv/') %} class="workspace-tv"{% endif %}>
 <a href="#main-content" class="skip-link">Asosiy mazmunga o'tish</a>
 {% if settings.read_only %}
 {% set demo_at = settings.demo_created_at %}
@@ -26,20 +26,12 @@
 {% if settings.sandbox %}
 <div class="sandbox-banner">SANDBOX · Sinov ma'lumotlari</div>
 {% endif %}
-<div class="workspace">
-  <header class="workspace-bar{{ ' is-readonly' if settings.read_only else '' }}">
-    <button class="menu-toggle outline" type="button" id="menu-toggle" aria-controls="workspace-sidebar"
+<header class="workspace-bar">
+  <div class="workspace-bar-inner">
+    <a class="workspace-brand" href="/">Monitoring</a>
+    <button class="menu-toggle outline" type="button" id="menu-toggle" aria-controls="workspace-navigation"
             aria-expanded="true" hidden>Menyu</button>
-    {% if not settings.read_only %}
-    <div class="operator-control">
-      <label for="operator">Operator</label>
-      <input id="operator" name="operator" value="{{ operator }}" placeholder="Ismingiz" maxlength="64" autocomplete="name">
-    </div>
-    {% endif %}
-  </header>
-  <aside class="workspace-sidebar" id="workspace-sidebar">
-    <a class="workspace-brand" href="/">Monitoring paneli</a>
-    <nav aria-label="Panel bo'limlari">
+    <nav class="workspace-navigation" id="workspace-navigation" aria-label="Panel bo'limlari">
       <ul>
         {% for href, text, children in navigation %}
         {% set current = namespace(active=path == href) %}
@@ -50,11 +42,21 @@
         {% endfor %}
       </ul>
     </nav>
-  </aside>
+    {% if not settings.read_only and path != '/' %}
+    <div class="operator-control">
+      <label for="operator">Operator</label>
+      <input id="operator" name="operator" value="{{ operator }}" placeholder="Ismingiz" maxlength="64" autocomplete="name">
+    </div>
+    {% endif %}
+  </div>
+</header>
+{% block workspace %}
+<div class="workspace">
   <main class="workspace-main" id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
   <footer class="workspace-footer">Sahifa ochildi {{ now|tks }} · Toshkent vaqti{% if settings.auth_enabled %} · login bilan{% endif %}</footer>
 </div>
+{% endblock %}
 </body>
 </html>

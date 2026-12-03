@@ -44,7 +44,7 @@ def test_labels_are_the_cores_own():
 
 def test_post_page_review_advertiser_and_registry_results(client):
     page = client.get(f"/items/{ITEM_AD}").text
-    assert "inspektor tekshiruvi kerak" in page and escape(UMRA_REASON) in page
+    assert "Inspektor tekshiruvi kerak" in page and escape(UMRA_REASON) in page
     assert "Hikmat Umra Travel" in page and "Litsenziya № AA-77" in page and "kompaniya" in page
     for text in LABELS["registry_result"].values():
         assert escape(text) in page

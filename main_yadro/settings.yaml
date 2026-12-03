@@ -63,8 +63,10 @@ queue:
   provider_error_streak: 3    # consecutive provider-level failures that stop a batch
 
 budget:
-  max_cost_usd_per_run: 0.25  # estimated USD per batch
-  max_cost_usd_per_day: 0.0   # daily cost limit temporarily disabled
+  # warning: 0 = no limit (owner's decision, 2026-12-03). With the Gemini keys on the Free Tier the real limits
+  # are Google's per-minute and per-day quotas; once billing is enabled nothing here stops the spend.
+  max_cost_usd_per_run: 0.0   # estimated USD per batch
+  max_cost_usd_per_day: 0.0   # all runs, UTC day
   reprocess_confirm_usd: 1.0  # reprocess asks for --yes above this estimated cost
 
 analysis:

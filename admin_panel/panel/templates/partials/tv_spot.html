@@ -1,0 +1,88 @@
+{% set a = c.analysis %}
+{% set violations = (a.violations|selectattr('confirmed')|list if f.view == 'confirmed' else a.violations) if a else [] %}
+<article class="tv-spot{{ ' has-clip' if c.clip_path else '' }}{% if c.confirmed %} is-confirmed{% elif c.review %} needs-review{% endif %}" id="spot-{{ c.id }}">
+  {% if c.clip_path %}
+  <div class="tv-spot-media">
+    <video id="spot-video-{{ c.id }}" src="/tv/media/{{ c.clip_path }}" controls playsinline preload="none"{% if c.thumb_path %} poster="/tv/media/{{ c.thumb_path }}"{% endif %}></video>
+  </div>
+  {% endif %}
+  <div class="tv-spot-body">
+    <header class="tv-spot-head">
+      <h3 class="tv-spot-title">{% if c.advertiser %}{{ c.advertiser }}{% else %}Rolik #{{ c.id }}{% endif %}</h3>
+      {{ verdict_badge(c) }}
+    </header>
+    {% if violations %}
+    <ul class="tv-violations" aria-label="Buzilgan talablar">
+      {% for v in violations %}
+      <li>
+        {% if v.law %}
+        <div class="finding-links">
+          {% for ref in v.law %}<a class="finding-citation" href="/sources/{{ ref.ref }}">{{ ref.label }}</a>{% endfor %}
+        </div>
+        {% endif %}
+        <p>{{ v.rule_title or v.rule_id }}{% if c.confirmed and not v.get('confirmed') %} <span class="badge warn">Tekshiruv kerak</span>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  <details class="tv-spot-details">
+    <summary>Tafsilotlar</summary>
+    <div class="tv-detail-content">
+      <p class="muted small">#{{ c.id }} · {{ c.duration_sec|dur }} · shu kuni {{ c.today_total }} marta efirda{% if c.today %}<br>
+        {% for ch in c.today %}<strong>{{ ch.title }}</strong>{% if c.today|length > 1 %} ×{{ ch.n }}{% endif %} — {% for t in ch.times %}{{ (t|hms)[:5] }}{% if not loop.last %}, {% endif %}{% endfor %}{% if not loop.last %}; {% endif %}{% endfor %}{% endif %}
+        <br>jami {{ c.airings_count }}{% if c.channels_count > 1 %}, {{ c.channels_count }} kanal{% endif %}</p>
+      {% if c.clip_path %}<a class="small" href="/tv/media/{{ c.clip_path }}" target="_blank" rel="noopener">Videoni alohida ochish ↗</a>{% endif %}
+      {% if a %}
+      {% if a.categories %}<div class="row-badges">
+        {% for cat in a.categories %}<a class="badge" href="{{ query(params, day=d.day|string, category=cat) }}#roliklar">{{ cat }}</a>{% endfor %}
+      </div>{% endif %}
+      {% if a.summary_uz and not violations %}<p>{{ a.summary_uz|scrub }}</p>{% endif %}
+      {% for v in violations %}
+      {% set w = v.where %}
+      <section class="tv-violation">
+        <h4>{{ v.rule_title or v.rule_id }}</h4>
+        {% if v.get('explanation') %}<p>{{ v.explanation|scrub }}</p>{% endif %}
+        <div class="tv-where">
+          {% if w.extraction_id %}
+          <a href="{% if c.clip_path %}/tv/media/{{ c.clip_path }}#t={{ w.time or 0 }}{% else %}/tv/frame/{{ w.extraction_id }}{% endif %}"
+             {% if c.clip_path %}data-seek="{{ w.time or 0 }}" data-video="spot-video-{{ c.id }}"{% endif %} target="_blank" rel="noopener">
+            <img src="/tv/frame/{{ w.extraction_id }}" alt="Kadr #{{ w.frame }}{% if w.clock %} ({{ w.clock }}){% endif %}" loading="lazy">
+          </a>
+          {% endif %}
+          <div>
+            {% if w.kind == 'frame' %}<span class="muted">kadr #{{ w.frame }}</span>{% if w.clock and c.clip_path %}
+            <a href="/tv/media/{{ c.clip_path }}#t={{ w.time }}" target="_blank" rel="noopener" data-seek="{{ w.time }}" data-video="spot-video-{{ c.id }}">{{ w.clock }} ▶</a>{% endif %}
+            {% elif w.kind == 'audio' %}<span class="muted">Ovoz matni</span>
+            {% elif w.kind == 'meta' %}<span class="muted">Efir maʼlumotlari</span>{% endif %}
+            {% if w.snippet %}<blockquote>{{ w.snippet.before }}<mark class="ev">{{ w.snippet.match }}</mark>{{ w.snippet.after }}</blockquote>
+            {% elif v.get('evidence_quote') %}<blockquote>«{{ v.evidence_quote }}»</blockquote>{% endif %}
+          </div>
+        </div>
+        {% if not v.get('verified_evidence') %}<p class="warn-text small">Iqtibos materialdan topilmadi.</p>{% endif %}
+        {% if v.fine %}<p class="small"><a href="/sources/{{ v.fine.ref }}">Javobgarlik · {{ v.fine.label }}</a></p>{% endif %}
+      </section>
+      {% endfor %}
+      {% if a.frames %}
+      <div class="tv-frames">
+        {% for fr in a.frames %}
+        <figure>
+          {% if fr.has_image %}
+          <a href="{% if c.clip_path %}/tv/media/{{ c.clip_path }}#t={{ fr.time or 0 }}{% else %}/tv/frame/{{ fr.extraction_id }}{% endif %}" target="_blank" rel="noopener"
+             {% if c.clip_path %}data-seek="{{ fr.time or 0 }}" data-video="spot-video-{{ c.id }}"{% endif %}>
+            <img src="/tv/frame/{{ fr.extraction_id }}" alt="Kadr #{{ fr.frame_index }}" loading="lazy">
+          </a>
+          {% endif %}
+          <figcaption><strong>#{{ fr.frame_index }}{% if fr.clock %} · {{ fr.clock }}{% endif %}</strong> {{ fr.text or '' }}
+            {% if fr.visual_description %}<div class="muted">Tasvir tavsifi · {{ fr.visual_description }}</div>{% endif %}</figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if a.transcript %}<p class="small"><strong>Ovoz matni</strong><br>{{ a.transcript }}</p>{% endif %}
+      {% if a.media_gaps %}<p class="warn-text small">Tahlil qilinmagan qism ·
+        {% for g in a.media_gaps %}{% if g is mapping %}{{ g.get('type') }} {{ g.get('kind') or '' }} {{ g.get('status') or '' }} · {{ g.get('reason') or '' }}{% else %}{{ g }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+      {% endif %}
+    </div>
+  </details>
+</article>

@@ -101,6 +101,11 @@ class ScanInfo(BaseModel):
     new_posts: int
 
 
+class HomeActivityOut(BaseModel):
+    tv: int | None
+    telegram: int | None
+
+
 class StatusOut(BaseModel):
     generated_at: datetime
     sandbox: bool

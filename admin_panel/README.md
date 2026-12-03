@@ -84,12 +84,13 @@ Muhit o'zgaruvchilari. Nisbiy yo'llar `admin_panel/` ga nisbatan.
 | `PANEL_HOST`, `PANEL_PORT` | `127.0.0.1`, `8080` | `--host`, `--port` ham bo'ladi |
 | `PANEL_USER`, `PANEL_PASSWORD` | — | ikkalasi berilsa HTTP Basic auth yoqiladi |
 
-Parser intervali (bosh sahifadagi "2 × interval" qoidasi uchun) ishlab turgan daemon buyrug'idagi `--interval` dan
+Parser intervali (tizim holatidagi "2 × interval" qoidasi uchun) ishlab turgan daemon buyrug'idagi `--interval` dan
 olinadi, u bo'lmasa parserning `settings.yaml` faylidan.
 
 ## Kundalik kuzatuv
 
-Bosh sahifadagi **Hozir skan qilish** faol `high` va `control` kanallariga qo'lda yig'ish so'rovini beradi.
+Bosh sahifadagi TV va ijtimoiy tarmoq kartalari joriy tahlillar sonini ko'rsatadi va dalili tasdiqlangan natijalarni ochadi.
+**Sozlamalar → Monitoring holati** sahifasidagi **Hozir skan qilish** faol `high` va `control` kanallariga qo'lda yig'ish so'rovini beradi.
 Joriy yig'ish tugagach parser navbatdagi so'rovni oladi. Parser o'chiq bo'lsa, panel bir martalik
 yig'ishni boshlaydi. Yangi postlar **Manbalar**da, dalili tasdiqlangan yoki tekshiruv talab qiladigan
 reklamalar **Buzilishlar**da ko'rinadi. Yadro o'chiq bo'lsa, postlar tahlil navbatida qoladi.

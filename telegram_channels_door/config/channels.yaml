@@ -14,10 +14,10 @@ channels:
     tier: off
   - username: daryo
     category: news
-    tier: off
+    tier: high
   - username: gazetauz
     category: news
-    tier: off
+    tier: high
   - username: qalampir
     category: news
     tier: off
@@ -32,7 +32,7 @@ channels:
     tier: off
   - username: spotuz
     category: business_news
-    tier: off
+    tier: high
   # sport
   - username: uzreport
     category: sport
@@ -43,21 +43,21 @@ channels:
   # bloggers
   - username: xushnudbek
     category: blogger
-    tier: off
+    tier: high
   # finance
   - username: uzumbank
     category: finance
     tier: off
   - username: anorbank
     category: finance
-    tier: off
+    tier: high
   - username: click_uz
     category: finance
     tier: off
   # retail / marketplaces
   - username: uzum_market
     category: retail
-    tier: off
+    tier: control
   - username: korzinkauz
     category: retail
     tier: off
@@ -84,7 +84,7 @@ channels:
   # real estate
   - username: uyjoy_uz
     category: real_estate
-    tier: off
+    tier: control
   # tech
   - username: aliftech
     category: tech
@@ -140,3 +140,284 @@ channels:
   - username: sara_xabarlar
     category: news
     tier: high
+  - username: tashkent_ishonchli
+    tier: high
+
+  # Ad monitoring expansion, 2026-12-03. Public Telegram previews checked.
+  - username: lussotraveluz
+    category: travel
+    tier: high
+  - username: norin_online
+    category: news
+    tier: high
+  - username: shifa_uyi
+    category: health
+    tier: high
+  - username: uyavtomobil
+    category: real_estate
+    tier: high
+  - username: moshina_bozorim
+    category: transport
+    tier: high
+  - username: coblt_kobalt_moshina
+    category: transport
+    tier: high
+  - username: andijonuylari
+    category: real_estate
+    tier: high
+  - username: fura_bozor
+    category: transport
+    tier: high
+  - username: davletovuz
+    category: news
+    tier: high
+  - username: inamarka_mashinalar
+    category: transport
+    tier: high
+  - username: alifnasiya_uzbekistan
+    category: finance
+    tier: high
+  - username: intirnet_onlayn_market_uz
+    category: retail
+    tier: high
+  - username: vodiybozor_mashinabozor
+    category: transport
+    tier: high
+  - username: damas_bozor
+    category: transport
+    tier: high
+  - username: alif_uzbekistan
+    category: finance
+    tier: high
+  - username: andijonfayzliuylari
+    category: real_estate
+    tier: high
+  - username: uybozori_toshkent_uy_joy
+    category: real_estate
+    tier: high
+  - username: toshkent_uy_bozori_rasmiy
+    category: real_estate
+    tier: high
+  - username: clubtravel_uz
+    category: travel
+    tier: high
+  - username: shifoinfo_official
+    category: health
+    tier: control
+  - username: uymarket_andijon
+    category: real_estate
+    tier: control
+  - username: alifshopuz
+    category: finance
+    tier: control
+  - username: fayzlivodiybozor
+    category: retail
+    tier: control
+  - username: jardin_tour
+    category: travel
+    tier: control
+  - username: andijon_uybozor_uz
+    category: real_estate
+    tier: control
+  - username: namangan
+    category: transport
+    tier: control
+  - username: afishauz
+    category: news
+    tier: control
+  - username: bydandijon_sm
+    category: transport
+    tier: control
+  - username: mixmobil
+    category: retail
+    tier: control
+  - username: soglomhayot
+    category: health
+    tier: control
+  - username: andijonuy
+    category: real_estate
+    tier: control
+  - username: arzonivodiyda
+    category: transport
+    tier: control
+  - username: tuningsalon
+    category: transport
+    tier: control
+  - username: ayollar_bekalar_kanali
+    category: health
+    tier: control
+  - username: uyoldim_7
+    category: real_estate
+    tier: control
+  - username: shokhista_fit
+    category: health
+    tier: control
+  - username: namengarzoni
+    category: real_estate
+    tier: control
+  - username: uzb_barakabozori
+    category: real_estate
+    tier: control
+  - username: tabobatlar
+    category: health
+    tier: control
+  - username: homiladorlik_bolajinsi
+    category: health
+    tier: control
+  - username: fixprice_uzb
+    category: retail
+    tier: control
+  - username: sharabaraofficial
+    category: retail
+    tier: control
+  - username: tabobat_tibbiyot_dorilar_apteka
+    category: health
+    tier: control
+  - username: xalqim_tabobati
+    category: health
+    tier: control
+  - username: yaypan_bozori_n1
+    category: retail
+    tier: control
+  - username: maxfiyvideolar
+    category: health
+    tier: control
+  - username: tabobat_tb
+    category: health
+    tier: control
+  - username: kasalliklartv
+    category: health
+    tier: control
+  - username: vodiybozor
+    category: retail
+    tier: control
+  - username: sotdikuz
+    category: retail
+    tier: control
+  - username: imkonsavdomarkazi
+    category: retail
+    tier: control
+  - username: korzinkauzb
+    category: retail
+    tier: control
+  - username: namanganuylari_uylari_hovli_uzb
+    category: real_estate
+    tier: control
+  - username: qorgon_bozor
+    category: real_estate
+    tier: control
+  - username: namangan_uylar
+    category: real_estate
+    tier: control
+  - username: andijon_telefon_bozori_xolis1
+    category: retail
+    tier: control
+  - username: isuzu_bozor_isuzi_bozor
+    category: transport
+    tier: control
+  - username: markaz_yangi_toshkent
+    category: real_estate
+    tier: control
+  - username: isuzu_bozori_uzb
+    category: transport
+    tier: control
+  - username: asaka
+    category: retail
+    tier: control
+  - username: ishonch
+    category: retail
+    tier: control
+  - username: yangiqorgonliklar
+    category: news
+    tier: control
+  - username: paxtaobodbozori
+    category: real_estate
+    tier: control
+  - username: diskontuz
+    category: retail
+    tier: control
+  - username: chelakshaxriyangi24
+    category: news
+    tier: control
+  - username: asaxiybooks
+    category: retail
+    tier: control
+  - username: teztez_china
+    category: retail
+    tier: control
+  - username: qoqon_ishlab_chiqarish_bozor
+    category: retail
+    tier: control
+  - username: uzbekistan24_ozbekiston_reklama
+    category: news
+    tier: control
+  - username: andijonliklar
+    category: news
+    tier: control
+  - username: ideastore_uz
+    category: retail
+    tier: control
+  - username: vbelonlar
+    category: retail
+    tier: control
+  - username: suratdagixaqiqat_yangiliklar
+    category: news
+    tier: control
+  - username: repostuz
+    category: news
+    tier: control
+  - username: toshkentliklar
+    category: news
+    tier: control
+
+  # Additional public ad-monitoring channels, 2026-12-03.
+  - username: avto_jalil_771
+    category: transport
+    tier: high
+  - username: fura_bozor_kogel
+    category: transport
+    tier: high
+  - username: namangan_uylar_uy_joybozor
+    category: real_estate
+    tier: control
+  - username: koson_bozor01
+    category: real_estate
+    tier: control
+  - username: abdumalikovich_uzb
+    category: transport
+    tier: control
+  - username: quqon_uy_bozori
+    category: real_estate
+    tier: control
+  - username: sam_uylari
+    category: real_estate
+    tier: control
+  - username: surxondaryoliklar0
+    category: news
+    tier: control
+
+  # Additional public ad-monitoring channels, 2026-12-03.
+  - username: kunuzofficial
+    category: news
+    tier: high
+  - username: usmleandlife
+    category: education
+    tier: high
+  - username: secondflowers_uz
+    category: retail
+    tier: control
+  - username: qashqadaryo_xaiqi
+    category: news
+    tier: control
+  - username: tibdunyosi
+    category: health
+    tier: control
+  - username: termizuy_bozor_oldisotdinomer1
+    category: real_estate
+    tier: control
+  - username: uzbekistanofficial
+    category: news
+    tier: control
+  - username: norbekovmarkazi
+    category: health
+    tier: control

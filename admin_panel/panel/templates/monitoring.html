@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Monitoring holati{% endblock %}
+{% block content %}
+<div class="page-heading monitoring-heading">
+  <h1>Monitoring holati</h1>
+  {% if not settings.read_only and status.scan_available %}
+  <form class="inline-form scan-action" hx-post="/actions/scans" hx-include="#operator"
+        hx-target="#action-msg" hx-disabled-elt="find button" hx-indicator="#scan-submit">
+    <button type="submit">Hozir skan qilish <span aria-hidden="true">↻</span></button>
+    <span id="scan-submit" class="htmx-indicator muted">So'rov yuborilmoqda…</span>
+  </form>
+  {% endif %}
+</div>
+<div id="action-msg" role="status"></div>
+<form class="inline-filter surface" method="get" action="/monitoring" aria-label="Natijalar sanasi">
+  <label>Sana <input type="date" name="day" value="{{ day }}" max="{{ today }}" required style="width:auto;margin:0"></label>
+  <button type="submit">Ko'rsatish</button>
+  <a href="/monitoring"{% if day == today %} aria-current="page"{% endif %}>Bugun</a>
+  <a href="/monitoring?day={{ yesterday }}"{% if day == yesterday %} aria-current="page"{% endif %}>Kecha</a>
+</form>
+{% include "partials/monitoring.html" %}
+{% endblock %}

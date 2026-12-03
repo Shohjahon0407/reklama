@@ -6,9 +6,11 @@ from datetime import date, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import RedirectResponse
 
 from panel import timefmt
 from panel.data import compose, core, door1, monitoring
+from panel.data.activity import get_home_activity
 from panel.data.db import DataUnavailable
 from panel.data.knowledge import load_view, next_unverified
 from panel.data.status import get_status
@@ -21,7 +23,14 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/")
 def home(request: Request, day: date | None = None):
-    return _render_monitoring(request, "index.html", day)
+    if day is not None:
+        return RedirectResponse(f"/monitoring?day={day.isoformat()}")
+    return render(request, "index.html", activity=get_home_activity(settings_of(request)))
+
+
+@router.get("/monitoring")
+def monitoring_page(request: Request, day: date | None = None):
+    return _render_monitoring(request, "monitoring.html", day)
 
 
 @router.get("/partials/status")

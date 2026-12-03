@@ -7,6 +7,7 @@ first; functions here assume the schema passed the check in panel.data.db.
 from __future__ import annotations
 
 import math
+import sqlite3
 from datetime import datetime, timedelta
 
 from panel import timefmt
@@ -368,6 +369,15 @@ def cost_runs(r: Reader, limit: int = 50) -> list[CostRunOut]:
     ) for x in r.rows("SELECT * FROM core.costs ORDER BY id DESC LIMIT :limit", {"limit": limit})]
 
 
+def running_analysis_count(con: sqlite3.Connection, now: datetime, gate: str | None = None) -> int:
+    return con.execute("""
+        SELECT COUNT(DISTINCT a.item_id)
+        FROM core.analyses a JOIN main.items i ON i.id = a.item_id AND i.gate = a.gate
+        WHERE a.status = 'running' AND a."trigger" = 'queue' AND i.analysis_status = 'processing'
+          AND a.started_at >= :since AND (:gate IS NULL OR a.gate = :gate)
+    """, {"since": timefmt.db_time(now - STALE_CLAIM), "gate": gate}).fetchone()[0]
+
+
 def yadro_activity(r: Reader, now: datetime) -> dict:
     last = r.row("""
         SELECT id, item_id, status, finished_at FROM core.analyses
@@ -386,14 +396,8 @@ def yadro_activity(r: Reader, now: datetime) -> dict:
         FROM items i JOIN core.queue_state q ON q.gate = i.gate AND q.item_id = i.id
         WHERE i.analysis_status = 'pending' AND q.last_error LIKE 'Gemini: %' AND q.next_attempt_at > :now
     """, {"now": timefmt.db_time(now)})
-    running = r.value("""
-        SELECT COUNT(DISTINCT a.item_id)
-        FROM core.analyses a JOIN items i ON i.id = a.item_id AND i.gate = a.gate
-        WHERE a.status = 'running' AND a."trigger" = 'queue' AND i.analysis_status = 'processing'
-          AND a.started_at >= :t
-    """, {"t": timefmt.db_time(now - STALE_CLAIM)}, 0)
     return {
-        "running": running,
+        "running": running_analysis_count(r.con, now),
         "last_finished_at": timefmt.parse_db_time(last["finished_at"]) if last else None,
         "last_analysis_id": last["id"] if last else None,
         "last_item_id": last["item_id"] if last else None,

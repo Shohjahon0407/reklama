@@ -18,6 +18,11 @@ from panel.schemas import PrecedentOut, RuleOut, SourceOut, SourceRefOut, source
 from yadro.knowledge import RuleFile, Source, check_knowledge, is_source_file, knowledge_version, rule_files
 
 WATCHED_DIRS = ("rules", "sources", "precedents")
+DOCUMENT_LABELS = {
+    "reklama_qonuni": "Reklama to‘g‘risidagi qonun",
+    "davlat_tili_qonuni": "Davlat tili to‘g‘risidagi qonun",
+    "pq_4732": "PQ-4732-son qaror",
+}
 
 
 @dataclass
@@ -38,6 +43,18 @@ class KnowledgeView:
         if s is None:
             return SourceRefOut(ref=ref, label=source_label(ref, None, None), url=None, verified_now=None)
         return SourceRefOut(ref=ref, label=s.label, url=s.url, verified_now=s.verified)
+
+    def citation(self, ref: str) -> SourceRefOut | None:
+        source = self.ref(ref)
+        if source is None:
+            return None
+        record = self.sources.get(ref)
+        if record is None or not record.article:
+            return source
+        article = f"{record.article}-modda" if record.article.isdigit() else record.article
+        document = DOCUMENT_LABELS.get(ref.split("/", 1)[0], record.document)
+        source.label = f"{document}, {article}" if document else article
+        return source
 
     def rule(self, rule_id: str) -> RuleOut | None:
         return next((r for r in self.rules if r.id == rule_id), None)

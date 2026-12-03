@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}TV jonli{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>TV jonli efir</h1>
+  <span class="muted">itv.uz arxivi orqali, real vaqtdan ~1–2 daqiqa orqada · topilgan reklamalar o'ng tomonda yangilanib boradi</span>
+</div>
+{% if read_only %}
+<p class="notice warning">Demo rejimida jonli efir o'chirilgan.</p>
+{% elif not current %}
+<p class="notice warning">Yoqilgan TV kanal yo'q (tv_door/config/channels.yaml).</p>
+{% else %}
+{% if channels|length > 1 %}
+<nav class="view-tabs" aria-label="Kanal">
+  {% for c in channels %}<a href="/tv/live?channel={{ c.slug }}"{% if c.slug == current.slug %} aria-current="page"{% endif %}>{{ c.title }}</a>{% endfor %}
+</nav>
+{% endif %}
+<div class="tv-live-grid">
+  <section class="surface tv-live-player">
+    <div class="section-heading">
+      <h2><span class="live-dot" aria-hidden="true"></span> {{ current.title }}</h2>
+      <span class="muted small" id="tv-live-status" role="status">ulanmoqda…</span>
+    </div>
+    <video id="tv-live-video" controls autoplay muted playsinline
+           data-src="/tv/live/{{ current.slug }}/index.m3u8"></video>
+    <p class="muted small">Ovoz o'chiq holda boshlanadi (brauzer talabi): pleyerdagi 🔊 tugmasini bosing.
+      Ko'rish itv.uz hisobida yozuvchidan tashqari yana bitta oqim ochadi.</p>
+  </section>
+  <aside>
+    {% include "partials/tv_live_feed.html" %}
+  </aside>
+</div>
+<dialog id="tv-player" aria-labelledby="tv-player-title">
+  <article>
+    <div class="section-heading">
+      <strong id="tv-player-title">Video</strong>
+      <form method="dialog"><button type="submit" class="secondary small-button">✕ Yopish</button></form>
+    </div>
+    <video controls playsinline preload="none"></video>
+    <p class="small"><a id="tv-player-open" href="#" target="_blank" rel="noopener">Alohida oynada ochish ↗</a></p>
+  </article>
+</dialog>
+<script src="/static/vendor/hls-1.5.20.min.js" defer></script>
+<script src="/static/tv_live.js?v={{ asset_v() }}" defer></script>
+{% endif %}
+{% endblock %}

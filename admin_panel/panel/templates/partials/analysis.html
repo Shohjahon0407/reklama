@@ -8,7 +8,7 @@
 {% endif %}
   <strong>Tahlil #{{ a.id }}</strong>
   <span class="badge {{ 'ok' if a.status == 'done' else ('err' if a.status == 'error' else 'warn') }}">{{ a.status|label('analysis_status')|capitalize }}</span>
-  {% if a.status == 'done' %}<span class="badge {{ a.risk_level or 'none' }}">xavf: {{ a.risk_level|label('risk') }}</span>{% endif %}
+  {% if a.status == 'done' and not is_current %}<span class="badge {{ a.risk_level or 'none' }}">xavf: {{ a.risk_level|label('risk') }}</span>{% endif %}
   {% if a.is_ad %}<span class="badge ad">reklama</span>{% elif a.is_ad is not none %}<span class="badge">reklama emas</span>{% endif %}
   {% if a.violations %}<span class="badge err">{{ a.violations|length }} signal</span>{% endif %}
   {% if a.precedent_hits %}<span class="badge err">⚑ ilgari jarimaga tortilgan</span>{% endif %}
@@ -35,10 +35,10 @@
 {% if a.status == 'done' %}
 {% if not is_current %}<h3>Xulosa</h3>
 <p>{{ a.summary_uz|scrub or '—' }}</p>{% endif %}
-<p class="small">Xavf: <span class="badge {{ a.risk_level or 'none' }}">{{ a.risk_level|label('risk') }}</span> (ball {{ a.risk_score if a.risk_score is not none else '—' }})
+{% if not is_current %}<p class="small">Xavf: <span class="badge {{ a.risk_level or 'none' }}">{{ a.risk_level|label('risk') }}</span> (ball {{ a.risk_score if a.risk_score is not none else '—' }})
   · reklama: {{ 'ha' if a.is_ad else ('yo\'q' if a.is_ad is not none else '—') }}{% if a.ad_confidence is not none %} (ishonch {{ '%.2f'|format(a.ad_confidence) }}){% endif %}
   · toifalar: {% for c in a.categories %}<span class="badge">{{ c }}</span>{% else %}—{% endfor %}
-  {% if not a.advertiser %}· reklama beruvchi (taxmin): {{ a.advertiser_guess or '—' }}{% endif %}</p>
+  {% if not a.advertiser %}· reklama beruvchi (taxmin): {{ a.advertiser_guess or '—' }}{% endif %}</p>{% endif %}
 {% if a.advertiser %}{% set adv = a.advertiser %}
 <table class="compact"><tbody>
   <tr><th>Reklama beruvchi</th><td>{{ adv.get('name') or '—' }} <span class="badge">{{ adv.get('type')|label('advertiser_type') }}</span></td>
@@ -57,8 +57,8 @@
 <div class="violation {{ '' if v.verified_evidence else 'unverified' }}"{% if v.id not in placed %} id="v-{{ v.id }}"{% endif %}>
   <div><strong>{{ v.rule_id }}</strong> {{ v.rule_title or '' }}
     <span class="badge">{{ v.category }}</span>
-    <span class="badge {{ v.severity }}">{{ v.severity|label('severity') }}</span>{% if v.severity_base and v.severity_base != v.severity %} <span class="muted">(asosiy: {{ v.severity_base }})</span>{% endif %}
-    <span class="muted">ishonch {{ '%.2f'|format(v.confidence) }}</span>
+    {% if not is_current %}<span class="badge {{ v.severity }}">{{ v.severity|label('severity') }}</span>{% if v.severity_base and v.severity_base != v.severity %} <span class="muted">(asosiy: {{ v.severity_base }})</span>{% endif %}
+    <span class="muted">ishonch {{ '%.2f'|format(v.confidence) }}</span>{% endif %}
     {% if v.confirmed %}<span class="badge ok">tasdiqlangan</span>
     {% elif v.needs_review %}<span class="badge warn">tekshirish kerak</span>
     {% elif v.confirmed is none and v.needs_review is none %}<span class="badge">{{ PRE_V3 }}</span>

@@ -1,0 +1,38 @@
+{% set d = data %}
+<div id="tv-live-feed" hx-get="/partials/tv-live-feed" hx-trigger="every 15s" hx-swap="outerHTML">
+  {% if not d.available %}
+  <p class="notice warning">{{ d.message }}</p>
+  {% else %}
+  <section class="surface">
+    <div class="section-heading"><h3>Yozuvchi</h3><span class="muted small">{{ d.updated_at|hms }}</span></div>
+    {% if d.running %}
+      {% for r in d.running %}<p class="small"><span class="live-dot" aria-hidden="true"></span> <strong>{{ r.name.split('/')[0] }}</strong> yozilmoqda: ~{{ r.seconds_est|dur }} · oxirgi bo'lak {{ r.modified|hms }}</p>{% endfor %}
+    {% else %}
+      <p class="small"><span class="badge warn">yozuvchi hozir yozmayapti</span></p>
+    {% endif %}
+    <p class="muted small">Bugun: {{ d.summary.blocks }} blok · {{ d.summary.creatives }} rolik · tekshiruv kerak {{ d.summary.verdicts.get('risk', 0) }}</p>
+  </section>
+
+  <section class="surface">
+    <h3>So'nggi reklama bloklari</h3>
+    {% set recent = d.blocks[-10:]|reverse|list %}
+    {% if recent %}
+    <ul class="tv-live-list">
+      {% for b in recent %}
+      <li>
+        <div class="section-heading">
+          <strong>{{ b.start_at|hms }}</strong> <span class="badge">{{ b.channel }}</span>
+          <span class="muted small">{{ b.duration|dur }}{% if b.programme %} · {{ b.programme }}{% endif %}</span>
+          {% if b.clip_path %}<a class="small" href="/tv/media/{{ b.clip_path }}" data-play="/tv/media/{{ b.clip_path }}" data-title="Blok {{ b.start_at|hms }}" target="_blank" rel="noopener">▶</a>{% endif %}
+        </div>
+        {% for sp in b.spots %}<a class="chip {{ sp.risk if sp.verdict == 'risk' else sp.verdict }}" href="/tv?day={{ d.day }}#spot-{{ sp.id }}">{{ sp.advertiser or 'rolik' }} #{{ sp.id }}</a>{% else %}<span class="muted small">rolik ajratilmadi</span>{% endfor %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted small">Bugun hali blok yo'q. Birinchi 10 daqiqalik bo'lak tugagach paydo bo'ladi.</p>
+    {% endif %}
+    <p class="small"><a href="/tv?day={{ d.day }}">Kunning to'liq tahlili →</a></p>
+  </section>
+  {% endif %}
+</div>

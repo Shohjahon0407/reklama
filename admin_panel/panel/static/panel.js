@@ -1,19 +1,20 @@
 (function () {
   function startMenu() {
     const toggle = document.getElementById("menu-toggle");
-    const sidebar = document.getElementById("workspace-sidebar");
-    if (!toggle || !sidebar) return;
+    const navigation = document.getElementById("workspace-navigation");
+    if (!toggle || !navigation) return;
 
     function setExpanded(expanded) {
       toggle.setAttribute("aria-expanded", String(expanded));
-      sidebar.toggleAttribute("data-collapsed", !expanded);
+      navigation.toggleAttribute("data-collapsed", !expanded);
     }
 
     setExpanded(false);
     toggle.hidden = false;
-    toggle.addEventListener("click", () => setExpanded(sidebar.hasAttribute("data-collapsed")));
-    sidebar.addEventListener("keydown", (event) => {
+    toggle.addEventListener("click", () => setExpanded(navigation.hasAttribute("data-collapsed")));
+    toggle.closest("header").addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || !toggle.getClientRects().length) return;
+      if (navigation.hasAttribute("data-collapsed")) return;
       setExpanded(false);
       toggle.focus();
     });
@@ -33,6 +34,34 @@
       disclosure = disclosure.parentElement.closest("details");
     }
     if (opened) target.scrollIntoView();
+  }
+
+  function startHomeActivity() {
+    const home = document.querySelector("[data-home-activity]");
+    if (!home) return;
+    const metrics = home.querySelectorAll("[data-analysis-gate]");
+    let pending = false;
+
+    async function refresh() {
+      if (pending || document.hidden) return;
+      pending = true;
+      let activity = {};
+      try {
+        const response = await fetch(home.dataset.homeActivity, { signal: AbortSignal.timeout(8000) });
+        if (response.ok) activity = await response.json();
+      } catch { /* unavailable until the next successful update */ }
+      for (const metric of metrics) {
+        const count = activity[metric.dataset.analysisGate];
+        const value = metric.querySelector("[data-analysis-count]");
+        const display = count == null ? "—" : String(count);
+        if (value.textContent !== display) value.textContent = display;
+        metric.toggleAttribute("data-active", count > 0);
+      }
+      pending = false;
+    }
+
+    window.setInterval(refresh, 3000);
+    document.addEventListener("visibilitychange", refresh);
   }
 
   function dedupe(body) {
@@ -78,16 +107,36 @@
     if (field && e.detail.verb === "post") e.detail.parameters.operator = field.value;
   });
 
-  // TV page: one shared modal player; any [data-play] button opens its clip.
+  // TV page: one shared modal player; any [data-play] link opens its clip there. The links also work
+  // without this script (they open the mp4 in a new tab), so a cached old panel.js never leaves them dead.
   document.addEventListener("click", (e) => {
     const trigger = e.target.closest("[data-play]");
     const dialog = document.getElementById("tv-player");
-    if (!trigger || !dialog) return;
+    if (!trigger || !dialog || typeof dialog.showModal !== "function") return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
     const video = dialog.querySelector("video");
     dialog.querySelector("#tv-player-title").textContent = trigger.dataset.title || "Video";
+    const open = dialog.querySelector("#tv-player-open");
+    if (open) open.href = trigger.dataset.play;
     video.src = trigger.dataset.play;
     dialog.showModal();
     video.play().catch(() => {});
+  });
+
+  // TV page: [data-seek] jumps a spot's inline player to the moment the evidence was seen.
+  document.addEventListener("click", (e) => {
+    const seek = e.target.closest("[data-seek]");
+    if (!seek) return;
+    const video = document.getElementById(seek.dataset.video || "");
+    if (!video) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    const t = Math.max(0, parseFloat(seek.dataset.seek) || 0);
+    if (video.readyState >= 1) video.currentTime = t;
+    else video.addEventListener("loadedmetadata", () => { video.currentTime = t; }, { once: true });
+    video.play().catch(() => {});
+    video.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
   document.addEventListener("close", (e) => {
     if (e.target.id !== "tv-player") return;
@@ -99,6 +148,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     startMenu();
+    startHomeActivity();
     revealFragment();
     startFeed();
   });

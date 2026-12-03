@@ -1,0 +1,36 @@
+{% from "partials/post_message.html" import attachment %}
+{% set media = post.media|selectattr('url')|selectattr('type', 'in', ('image', 'video'))|selectattr('thumb_of_position', 'none')|first|default(none) %}
+{% set excerpt = post.message.text|trim if post.message else post.text_preview %}
+{% set reasons = data.reasons.get(post.analysis.id, []) if post.analysis else [] %}
+<article class="finding-card surface">
+  <header class="finding-card-header">
+    <span class="badge {{ 'err' if tab == 'confirmed' and reasons else 'warn' }}">
+      {{ 'Qonun buzilishi aniqlandi' if tab == 'confirmed' and reasons else 'Tekshiruv kerak' }}
+    </span>
+    {% if post.analysis and post.analysis.stale %}<span class="muted">Oldingi versiya tahlili</span>{% endif %}
+    {% if post.posted_at %}<time class="muted" datetime="{{ post.posted_at.isoformat() }}">{{ post.posted_at|tk }}</time>{% endif %}
+  </header>
+  <div class="finding-card-body">
+    <section class="finding-summary" aria-label="Buzilish sabablari">
+      {% for reason in reasons %}
+      <div class="finding-reason">
+        <h3>{{ reason.rule }}</h3>
+        {% if reason.explanation %}<p>{{ reason.explanation|scrub|truncate(240, leeway=0) }}</p>{% endif %}
+        <div class="finding-links">
+          {% for ref in reason.refs if ref %}
+          <a class="finding-citation" href="/sources/{{ ref.ref }}">{{ ref.label }}</a>
+          {% endfor %}
+          <a class="finding-detail-link" href="/items/{{ post.id }}#v-{{ reason.id }}">Dalil <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      {% else %}
+      {% if post.analysis and post.analysis.review_reasons %}<p>{{ post.analysis.review_reasons[0] }}</p>{% endif %}
+      {% endfor %}
+    </section>
+    <div class="finding-preview">
+      {% if media %}<div class="finding-media">{{ attachment(media, post.media, false) }}</div>{% endif %}
+      {% if excerpt %}<p>{{ excerpt|truncate(110 if media else 200, leeway=0) }}</p>{% endif %}
+      <a class="finding-detail-link" href="/items/{{ post.id }}">To‘liq post <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</article>

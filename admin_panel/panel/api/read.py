@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from panel.data import compose, core, door1, files
 from panel.data import funnel as funnel_data
+from panel.data.activity import get_home_activity
 from panel.data.db import DataUnavailable
 from panel.data.knowledge import load_view
 from panel.data.status import get_status
@@ -17,6 +18,7 @@ from panel.schemas import (
     EvalOut,
     EvidenceListOut,
     FunnelOut,
+    HomeActivityOut,
     RegistriesOut,
     RegistryRowsOut,
     CostsOut,
@@ -37,6 +39,12 @@ router = APIRouter(prefix="/api", tags=["o'qish"])
 @router.get("/status", response_model=StatusOut, summary="Jarayonlar holati, raqamlar va oxirgi voqealar")
 def status(request: Request):
     return get_status(settings_of(request))
+
+
+@router.get("/home-activity", response_model=HomeActivityOut, summary="TV va Telegramdagi faol tahlillar")
+def home_activity(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return get_home_activity(settings_of(request))
 
 
 @router.get("/channels", response_model=ChannelsOut, summary="Kanallar statistikasi bilan")

@@ -176,6 +176,21 @@ def query(params, **changes) -> str:
     return "?" + urlencode(items) if items else "?"
 
 
+STATIC_ASSETS = ("panel.css", "panel.js")
+
+
+def asset_v() -> str:
+    """Changes with panel.css/panel.js, so a browser never keeps running an old cached copy after an update."""
+    static = Path(__file__).parent / "static"
+    stamps = []
+    for name in STATIC_ASSETS:
+        try:
+            stamps.append(int((static / name).stat().st_mtime))
+        except OSError:
+            continue
+    return format(max(stamps, default=0), "x")
+
+
 def make_env() -> jinja2.Environment:
     env = jinja2.Environment(loader=jinja2.FileSystemLoader(TEMPLATES_DIR), autoescape=True,
                              trim_blocks=True, lstrip_blocks=True, undefined=jinja2.StrictUndefined)
@@ -184,7 +199,7 @@ def make_env() -> jinja2.Environment:
         dur=timefmt.duration, num=num, usd=usd, pct=pct, filesize=filesize, pretty_json=pretty_json,
         label=label, clean_html=clean_html, safe_url=safe_url, scrub=scrub,
     )
-    env.globals.update(query=query, highlight=highlight, thumb_for=thumb_for, LIGHT_TEXT=LIGHT_TEXT,
+    env.globals.update(query=query, highlight=highlight, thumb_for=thumb_for, asset_v=asset_v, LIGHT_TEXT=LIGHT_TEXT,
                        LABELS=LABELS, DELETED_BADGE=DELETED_BADGE, PRE_V3=PRE_V3)
     env.tests["startswith"] = lambda value, prefix: str(value).startswith(prefix)
     return env

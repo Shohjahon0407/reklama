@@ -85,7 +85,8 @@ def test_interval_from_cmdline():
     assert system.interval_from_cmdline(["python", "-m", "parser", "daemon"]) is None
 
 
-def test_status_with_lock_held(fx, settings):
+def test_status_with_lock_held(fx, settings, monkeypatch):
+    monkeypatch.setattr(system, "parser_default_interval", lambda: 15.0)  # not the live parser settings.yaml
     with open(fx.door_dir / ".parser.lock", "w") as f:
         fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
         status = build_status(settings, now=fx.now)
@@ -110,5 +111,5 @@ def test_status_displays_pending_gemini_review(fx, settings, client):
     status = build_status(settings, now=fx.now)
     assert status.yadro.details["gemini_deferred"] == 1
     assert status.yadro.details["gemini_next_at"] == retry_at
-    assert "Gemini tekshiruvini kutmoqda 1 ta" in client.get("/").text
+    assert "Gemini tekshiruvini kutmoqda 1 ta" in client.get("/monitoring").text
     assert "Gemini tekshiruvini kutmoqda 1 ta" in client.get("/partials/status").text

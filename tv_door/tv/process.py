@@ -240,14 +240,22 @@ class Processor:
     def _save_block(self, cap: Capture, source: Source, run: list[Piece], raw: Path) -> int:
         a, b = run[0].start, run[-1].end
         start = cap.start_at + timedelta(seconds=a)
+        end = cap.start_at + timedelta(seconds=b)
         with self.Session.begin() as s:
-            blk = Block(capture_id=cap.id, source_id=cap.source_id, start_at=start,
-                        end_at=cap.start_at + timedelta(seconds=b), pieces=len(run),
-                        repeated_pieces=sum(p.repeated for p in run),
-                        method="repeat" if any(p.repeated for p in run) else "cuts")
-            s.add(blk)
+            # warning: a recording whose processing stopped half-way is built again on the next run; its blocks
+            # are reused, otherwise every retry adds the same block (and its clip) once more
+            blk = s.scalars(select(Block).where(Block.capture_id == cap.id, Block.start_at == start,
+                                                Block.end_at == end).order_by(Block.id).limit(1)).first()
+            if blk is None:
+                blk = Block(capture_id=cap.id, source_id=cap.source_id, start_at=start, end_at=end)
+                s.add(blk)
+            blk.pieces = len(run)
+            blk.repeated_pieces = sum(p.repeated for p in run)
+            blk.method = "repeat" if any(p.repeated for p in run) else "cuts"
             s.flush()
-            block_id = blk.id
+            block_id, has_clip = blk.id, bool(blk.clip_path)
+        if has_clip:
+            return block_id
         local = start.astimezone(self.s.tz)
         clip = self.s.blocks_dir / source.username / local.strftime("%Y-%m-%d") / f"{local:%H%M%S}-{block_id}.mp4"
         try:
@@ -298,6 +306,11 @@ class Processor:
             near = s.scalars(select(Airing).where(Airing.source_id == cap.source_id,
                                                   Airing.start_at < end, Airing.end_at > start)).all()
             for x in near:
+                # warning: (source_id, start_at) is unique; a longer cut starting at the very instant of a known
+                # airing (e.g. a piece that swallowed that spot) is the same airing, and inserting it would fail
+                # the whole recording on every run
+                if abs(x.start_at.timestamp() - start.timestamp()) < 0.001:
+                    return False
                 if _overlap(x.start_at.timestamp(), x.end_at.timestamp(), start.timestamp(),
                             end.timestamp()) >= SAME_AIRING_SHARE * (b - a):
                     return False

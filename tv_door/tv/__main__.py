@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import func, select
 
 from tv import capture as cap_mod
-from tv import epg, hour_load, windows
+from tv import epg, hour_load, live, windows
 from tv.itv import ItvClient, ItvError, Unauthorized, feed_summary, redact
 from tv.media import MediaError, chromaprint, require_ffmpeg
 from tv.process import Processor
@@ -286,6 +286,21 @@ def cmd_daemon(args, settings, db) -> int:
             time.sleep(args.interval * 60)
 
 
+def cmd_live(args, settings, db) -> int:
+    require_ffmpeg()
+    sync_sources(db.Session, load_channels())
+    src = active_sources(db.Session)
+    if args.channel:
+        src = [s for s in src if s.username in args.channel]
+    if not src or (args.channel and len(src) != len(set(args.channel))):
+        print("live: unknown or disabled --channel; enabled: " + ", ".join(s.username for s in active_sources(db.Session)))
+        return 2
+    with single_instance(settings):
+        live.LiveMonitor(db.Session, settings, src, chunk_min=args.chunk_min, lag_sec=args.lag_sec,
+                         max_behind_min=args.max_behind_min).run()
+    return 0
+
+
 def cmd_status(args, settings, db) -> int:
     with db.Session() as s:
         def count(model, *where):
@@ -355,6 +370,14 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("daemon")
     c.add_argument("--interval", type=float, default=30, help="minutes between cycles")
     c.set_defaults(fn=cmd_daemon)
+
+    c = sub.add_parser("live", help="near-real-time: contiguous archive chunks behind the live edge, processed at once")
+    c.add_argument("--channel", action="append", help="repeatable; default: every enabled channel")
+    c.add_argument("--chunk-min", type=float, default=10, help="minutes per recording")
+    c.add_argument("--lag-sec", type=float, default=90, help="how far behind the live edge a chunk starts")
+    c.add_argument("--max-behind-min", type=float, default=30,
+                   help="further behind than this, jump to the live edge and leave the gap to an archive run")
+    c.set_defaults(fn=cmd_live)
 
     c = sub.add_parser("status")
     c.set_defaults(fn=cmd_status)
