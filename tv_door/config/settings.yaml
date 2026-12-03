@@ -1,0 +1,68 @@
+# Relative paths are resolved against tv_door/, not the current directory.
+# DOOR2_DATA_DIR overrides data_dir; DOOR2_DATABASE_URL overrides database_url;
+# DOOR2_SETTINGS points to a different settings file.
+data_dir: ../main_yadro/door2_data
+database_url:
+
+# iTV keys live only here (ITV_ACCESS_TOKEN, ITV_REFRESH_TOKEN, itv:expire-at, itv:account-id).
+env_file: ../main_yadro/.env
+
+# Asia/Tashkent; EPG `timeDifference` and the local dates in ad_windows.yaml use it.
+timezone_offset_sec: 18000
+
+http:
+  timeout_sec: 30
+  max_retries: 3
+  backoff_base_sec: 2
+  min_interval_sec: 1.0   # between two API requests
+
+epg:
+  days_back: 7            # the archive keeps about a week
+  days_forward: 1
+
+# Ad windows from the EPG: every programme boundary +- pad; windows closer than merge_gap_sec merge.
+windows:
+  pad_before_sec: 240
+  pad_after_sec: 240
+  merge_gap_sec: 60
+  archive_delay_min: 20   # a window is captured only this long after it ended
+  capture_pad_sec: 30     # recorded on both sides of a window
+
+capture:
+  max_height: 480         # the lowest video rendition is taken; never above this
+  audio_langs: [uzb, uz, rus]
+  timeout_factor: 3       # ffmpeg wall clock limit = factor x window length (+60 s)
+  min_free_gb: 10         # below this nothing is recorded
+  keep_raw: false         # true keeps whole recordings; normally only ad blocks survive processing
+  parallel: 2             # windows recorded at once (the archive moves in real time); one account, keep it small
+
+# Cut points between ads: a short black picture and/or silence.
+segment:
+  black_min_sec: 0.08
+  black_pix_th: 0.10
+  black_pic_th: 0.98
+  silence_db: -45
+  silence_min_sec: 0.12
+  cut_merge_sec: 0.6
+
+ads:
+  min_sec: 4              # shorter pieces are not ads (stings, bumpers)
+  max_sec: 90             # longer pieces are programme, not ads
+  block_min_pieces: 3     # this many ad-length pieces in a row form a block even without a repeat
+
+# Bit error rate (BER) of two aligned chromaprints. Measured: the same audio re-encoded (AAC/MP3, volume
+# change) 0.03-0.07; unrelated audio 0.37 on average, but the best 5 s window found between two unrelated
+# programmes reaches ~0.24, so stretches are only accepted well below that.
+fingerprint:
+  ber_threshold: 0.15     # repeated stretch: smoothed BER of every part of it
+  cluster_ber: 0.20       # same creative: mean BER of a whole piece against a known creative
+  min_match_sec: 4
+  smooth_items: 12
+  min_hits: 3             # exact chromaprint values two recordings must share to be compared
+  max_value_occurrences: 40   # values seen more often (silence, tones) are not indexed
+  match_days: 7
+
+clips:
+  height: 360
+  crf: 30
+  audio_kbps: 64

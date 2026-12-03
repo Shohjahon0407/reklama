@@ -1,0 +1,153 @@
+{% set s = status %}
+{% set c = s.counters %}
+{% from "partials/yadro_state.html" import gemini_wait %}
+{% macro metric(title, value, href=none, note=none, tone='') %}
+<div class="metric-card{{ ' ' ~ tone if tone else '' }}">
+  <span class="metric-label">{{ title }}</span>
+  {% if href and value is not none %}
+  <a class="metric-value" href="{{ href }}" aria-label="{{ title }}: {{ value|num }}">{{ value|num }} <span aria-hidden="true">↗</span></a>
+  {% else %}
+  <strong class="metric-value">{{ value|num }}</strong>
+  {% endif %}
+  {% if note %}<span class="muted">{{ note }}</span>{% endif %}
+</div>
+{% endmacro %}
+<div id="status" hx-get="/partials/status" hx-trigger="every 15s" hx-swap="outerHTML">
+  <section class="metric-grid" aria-label="Post ko'rsatkichlari">
+    {{ metric("Inspektor tekshiruvi kerak", c.needs_review_total, "/feed?needs_review=1", "Joriy tahlillar", "review-metric") }}
+    {{ metric("Yuqori xavfli postlar", c.risk.get('high', 0) if s.core.available else none, "/feed?risk=high", "Joriy tahlillar", "risk-metric") }}
+    {{ metric("Signal bor postlar", c.flagged_total, "/feed?only_violations=1", "Jami · bugun " ~ (c.flagged_today|num)) }}
+    {{ metric("Yangi postlar", c.new_posts_today, none, "Bugun · jami " ~ (c.new_posts_total|num)) }}
+  </section>
+  {% if not s.core.available %}
+  <p class="notice">{{ s.core.message }}</p>
+  {% elif c.analysed_total == 0 and not c.out_of_scope_total %}
+  <p class="notice">Yadro hali natija yozmagan (core.db da tahlil yo'q).</p>
+  {% endif %}
+  {% if c.out_of_scope_total %}
+  <p class="muted">Reklama, xavf va signal ko'rsatkichlari doiradan tashqaridagi {{ c.out_of_scope_total|num }} ta tahlilni hisobga olmaydi.</p>
+  {% endif %}
+
+  <section aria-labelledby="system-title">
+    <div class="section-heading">
+      <h2 id="system-title">Tizim holati</h2>
+      <span class="muted">Yangilandi {{ s.generated_at|hms }} · har 15 soniyada</span>
+    </div>
+    <div class="proc">
+      <article class="surface">
+        <div class="status-heading"><h3>Parser</h3><span class="badge status-{{ s.parser.light }}">{{ 'Nusxa' if settings.read_only else LIGHT_TEXT[s.parser.light] }}</span></div>
+        <p>{{ s.parser.message }}</p>
+        <div class="muted">
+          {% if s.parser.pid %}PID {{ s.parser.pid }} · {% endif %}Interval {{ '%g'|format(s.parser.details.interval_minutes) }} daq
+          {% if s.last_cycle %}
+          <br>Oxirgi aylanish {{ s.last_cycle.started_at|tk }}
+          {% if s.last_cycle.running %}· hozir ketmoqda{% else %}→ {{ s.last_cycle.finished_at|hms }} ({{ s.last_cycle.duration_sec|dur }}){% endif %} · {{ s.last_cycle.mode or '—' }}
+          <br>{{ s.last_cycle.channels }} kanal · {{ s.last_cycle.new_count }} yangi · {{ s.last_cycle.edited_count }} tahrir
+          {% if s.last_cycle.error_runs or s.last_cycle.error_count %}<br><span class="warn-text">{{ s.last_cycle.error_runs }} ta xatoli ishga tushish · {{ s.last_cycle.error_count }} xato</span>{% endif %}
+          <br>Oxirgi faollik {{ s.parser.last_activity_at|ago }}
+          {% endif %}
+        </div>
+      </article>
+      <article class="surface">
+        <div class="status-heading"><h3>Yadro</h3><span class="badge status-{{ s.yadro.light }}">{{ 'Nusxa' if settings.read_only else LIGHT_TEXT[s.yadro.light] }}</span></div>
+        <p>{{ s.yadro.message }}</p>
+        <div class="muted">
+          {% if s.yadro.pid %}PID {{ s.yadro.pid }} · {% endif %}Tahlil qilinmoqda {{ c.queue.get('processing', 0) }}
+          <br>Oxirgi tahlil {{ s.yadro.last_activity_at|tk }} ({{ s.yadro.last_activity_at|ago }})
+          {% if s.yadro.details.get('last_error') %}
+          <br><span class="warn-text">Oxirgi xato {{ s.yadro.details.last_error_at|ago }}</span>
+          <a href="/items/{{ s.yadro.details.last_error_item_id }}">{{ s.yadro.details.last_error[:160] }}</a>
+          {% endif %}
+          {% if s.core.warning %}<br><span class="warn-text">{{ s.core.warning }}</span>{% endif %}
+        </div>
+        {{ gemini_wait(s, settings.read_only) }}
+      </article>
+      <article class="surface">
+        <div class="status-heading"><h3>Disk</h3><span class="badge status-{{ s.disk.light if s.disk else 'grey' }}">{{ LIGHT_TEXT[s.disk.light] if s.disk else "Ma'lumot yo'q" }}</span></div>
+        {% if s.disk %}
+        <p><strong>{{ s.disk.free_bytes|filesize }}</strong> bo'sh · {{ s.disk.total_bytes|filesize }} jami</p>
+        <div class="muted">{{ s.disk.path }}</div>
+        {% else %}<p class="muted">Disk ma'lumoti olinmadi.</p>{% endif %}
+      </article>
+    </div>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="surface" aria-labelledby="activity-title">
+      <div class="section-heading"><h2 id="activity-title">Oxirgi voqealar</h2><a href="/runs">Jarayonlar</a></div>
+      {% if s.events %}
+      <ul class="activity-list">
+        {% for e in s.events %}
+        <li>
+          <span class="activity-time">{{ e.at|hms }}</span>
+          <div>
+            <span class="badge {{ 'err' if e.kind in ('analysis_error', 'parser_error') else ('ad' if e.kind == 'analysis_done' else '') }}">{{ e.kind|label('event') }}</span>
+            {% if e.link %}<a href="{{ e.link }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}
+            {% if e.detail %}<div class="muted">{{ e.detail }}</div>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">Voqealar yo'q.</p>{% endif %}
+    </section>
+
+    <div class="dashboard-stack">
+      <section class="surface" aria-labelledby="queue-title">
+        <h2 id="queue-title">Tahlil navbati</h2>
+        <dl class="value-list">
+          {% for key in ('pending', 'processing', 'done', 'error', 'skipped_by_policy') %}
+          {% if key != 'skipped_by_policy' or c.queue.get(key) %}
+          <div><dt><a href="/feed?status={{ key }}">{{ key|label('analysis_status')|capitalize }}</a></dt><dd class="{{ 'warn-text' if key == 'error' and c.queue.get(key) else '' }}">{{ c.queue.get(key, 0)|num }}</dd></div>
+          {% endif %}
+          {% endfor %}
+        </dl>
+      </section>
+      <section class="surface" aria-labelledby="risk-title">
+        <h2 id="risk-title">Xavf darajalari</h2>
+        {% if c.analysed_total is not none %}
+        <p class="muted">{{ c.analysed_total|num }} ta joriy tahlil</p>
+        <dl class="value-list">
+          {% for level in ('high', 'medium', 'low', 'none') %}
+          <div><dt><a href="/feed?risk={{ level }}" class="badge {{ level }}">{{ level|label('risk')|capitalize }}</a></dt><dd>{{ c.risk.get(level, 0)|num }}</dd></div>
+          {% endfor %}
+        </dl>
+        {% else %}<p class="muted">Tahlil ma'lumoti mavjud emas.</p>{% endif %}
+      </section>
+      <section class="surface" aria-labelledby="cost-title">
+        <div class="section-heading"><h2 id="cost-title">Xarajat</h2><a href="/costs">Batafsil</a></div>
+        <dl class="value-list">
+          <div><dt>Bugun</dt><dd>{{ c.cost_today_usd|usd(2) }}</dd></div>
+          <div><dt>Jami</dt><dd>{{ c.cost_total_usd|usd(2) }}</dd></div>
+          <div><dt>Tokenlar (bugun / jami)</dt><dd>{{ c.tokens_today|num }} / {{ c.tokens_total|num }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="surface" aria-labelledby="category-title">
+      <h2 id="category-title">Toifalar bo'yicha signallar</h2>
+      {% if c.violation_categories %}
+      <dl class="value-list">
+        {% for cat, count in c.violation_categories.items() %}
+        <div><dt><a href="/violations{{ query({}, category=cat) }}">{{ cat }}</a></dt><dd>{{ count|num }}</dd></div>
+        {% endfor %}
+      </dl>
+      {% else %}<p class="muted">{{ "Hali signal yo'q." if s.core.available else "Tahlil ma'lumoti mavjud emas." }}</p>{% endif %}
+      {% if c.flagged_verified_total is not none %}
+      <p class="muted">Iqtibosi tasdiqlangan postlar {{ c.flagged_verified_total|num }}{% if c.confirmed_total is not none %} · <a href="/violations?confirmed=yes">Signali tasdiqlangan postlar {{ c.confirmed_total|num }}</a>{% endif %}</p>
+      {% endif %}
+    </section>
+    <section class="surface" aria-labelledby="post-stats-title">
+      <h2 id="post-stats-title">Postlar va media</h2>
+      <dl class="value-list">
+        <div><dt>Tahrirlar (bugun / jami)</dt><dd>{{ c.edits_today|num }} / {{ c.edits_total|num }}</dd></div>
+        <div><dt>Reklamalar (bugun / jami)</dt><dd>{{ c.ads_today|num }} / {{ c.ads_total|num }}</dd></div>
+        {% if c.deleted_total is not none %}<div><dt><a href="/feed?only_deleted=1">Kanal o'chirgan postlar</a></dt><dd>{{ c.deleted_total|num }}</dd></div>{% endif %}
+        {% for key in ('queued', 'deferred', 'failed', 'stored') %}
+        <div><dt>Video · {{ key|label('media_status') }}</dt><dd>{{ c.videos.get(key, 0)|num }}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+  </div>
+</div>

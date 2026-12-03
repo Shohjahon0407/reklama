@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Manbalar{% endblock %}
+{% block content %}
+{% set f = data.filters %}
+<div class="page-heading">
+  <h1>Manbalar</h1>
+</div>
+<nav class="view-tabs" aria-label="Postlar holati">
+  <a href="/feed{{ query(params, view=None, status=None, period=None, page=None) }}" {% if source_view == 'incoming' %}aria-current="page"{% endif %}>Yig'ilgan postlar</a>
+  <a href="/feed{{ query(params, view='analysed', status=None, page=None) }}" {% if source_view == 'analysed' %}aria-current="page"{% endif %}>Tahlil qilingan</a>
+</nav>
+<form class="filter-panel surface" method="get" action="/feed" aria-label="Postlarni filtrlash">
+  {% if source_view == 'analysed' %}<input type="hidden" name="view" value="analysed">{% endif %}
+  {% if day %}<input type="hidden" name="day" value="{{ day }}">{% endif %}
+  {% if period == 'today' %}<input type="hidden" name="period" value="today">{% endif %}
+  <div class="filter-grid source-filter-grid">
+    <label>Post matni<input type="search" name="q" value="{{ f.q or '' }}" placeholder="Qidirish"></label>
+    <label>Kanal<select name="channel"><option value="">Barcha kanallar</option>
+      {% for u in channels %}<option value="{{ u }}" {{ 'selected' if f.channel == u else '' }}>@{{ u }}</option>{% endfor %}</select></label>
+  </div>
+  <details class="filter-more"{% if f.status or f.risk or f.date_from or f.date_to or f.category or f.sort != 'fetched' or f.only_ads or f.only_violations or f.only_edited or f.needs_review or f.only_deleted or f.all_scopes %} open{% endif %}>
+    <summary>Qo'shimcha filtrlar</summary>
+    <div class="filter-grid">
+    <label>Tahlil holati<select name="status"><option value="">Barcha holatlar</option>
+      {% for st in ['pending', 'processing', 'done', 'error', 'skipped_by_policy'] %}<option value="{{ st }}" {{ 'selected' if f.status == st else '' }}>{{ st|label('analysis_status') }}</option>{% endfor %}</select></label>
+    <label>Xavf darajasi<select name="risk"><option value="">Barcha darajalar</option>
+      {% for lv in ['high', 'medium', 'low', 'none'] %}<option value="{{ lv }}" {{ 'selected' if f.risk == lv else '' }}>{{ lv|label('risk') }}</option>{% endfor %}</select></label>
+      <label>Post sanasi (dan)<input type="date" name="date_from" value="{{ f.date_from or '' }}"></label>
+      <label>Post sanasi (gacha)<input type="date" name="date_to" value="{{ f.date_to or '' }}"></label>
+      <label>Reklama toifasi<select name="category"><option value="">Barcha toifalar</option>
+        {% for cat in categories %}<option value="{{ cat }}" {{ 'selected' if f.category == cat else '' }}>{{ cat }}</option>{% endfor %}</select></label>
+      <label>Saralash<select name="sort">
+        <option value="fetched" {{ 'selected' if f.sort == 'fetched' else '' }}>Kelgan vaqti</option>
+        <option value="posted" {{ 'selected' if f.sort == 'posted' else '' }}>Post sanasi</option></select></label>
+    </div>
+    <div class="field-checks">
+      <label><input type="checkbox" name="only_ads" value="1" {{ 'checked' if f.only_ads else '' }}>Faqat reklama</label>
+      <label><input type="checkbox" name="only_violations" value="1" {{ 'checked' if f.only_violations else '' }}>Signal bor postlar</label>
+      <label><input type="checkbox" name="only_edited" value="1" {{ 'checked' if f.only_edited else '' }}>Tahrirlanganlar</label>
+      <label><input type="checkbox" name="needs_review" value="1" {{ 'checked' if f.needs_review else '' }}>Inspektor tekshiruvi kerak</label>
+      <label><input type="checkbox" name="only_deleted" value="1" {{ 'checked' if f.only_deleted else '' }}>O'chirilganlar</label>
+      <label><input type="checkbox" name="all_scopes" value="1" {{ 'checked' if f.all_scopes else '' }}>Doiradan tashqarilar ham</label>
+    </div>
+  </details>
+  <div class="filter-actions">
+    <button type="submit">Ko'rsatish</button>
+    <a href="/feed{{ query({}, view=source_view if source_view == 'analysed' else none) }}">Filtrlarni tozalash</a>
+  </div>
+</form>
+{% if source_view == 'analysed' and not data.core.available %}<p class="notice">{{ data.core.message }}</p>{% endif %}
+{% if data.ignored_filters %}<p class="notice warning">Bu filtrlar hisobga olinmadi ({{ data.core.message or "bazada bu ustunlar yo'q" }}): {{ data.ignored_filters|join(', ') }}</p>{% endif %}
+<div class="results-bar">
+  <div><strong>{{ data.total|num }} ta post</strong> <span class="muted">· {{ data.page }}/{{ data.pages }}-sahifa</span></div>
+  {% if day %}<span class="muted">{{ day.strftime('%d.%m.%Y') }} · {{ 'tahlil sanasi' if source_view == 'analysed' else "yig'ilgan sana" }} · Toshkent vaqti</span>
+  {% elif period == 'today' %}<span class="muted">Bugun tahlil qilingan · Toshkent vaqti</span>{% endif %}
+  {% if source_view == 'analysed' %}
+  <a href="/feed{{ query(params) }}">Yangilash</a>
+  {% elif f.sort == 'fetched' and data.page == 1 %}
+  <div class="refresh-control">
+    <label><input type="checkbox" id="autorefresh" role="switch"> Avtomatik yangilash (20 s)</label>
+    <span class="muted">Oxirgi tekshiruv <span id="feed-refreshed">—</span></span>
+  </div>
+  {% endif %}
+</div>
+<div class="feed-stream" id="feed-rows" data-cursor="{{ data.cursor or '' }}"
+     data-new-url="/feed/new{{ query(params, page=None) }}">
+  {% with rows = data.items %}{% include "partials/feed_rows.html" %}{% endwith %}
+  {% if not data.items %}<p class="surface feed-empty" id="feed-empty">Bu filtrlar bo'yicha post yo'q.</p>{% endif %}
+</div>
+{% if data.pages > 1 %}
+<nav class="pager" aria-label="Lenta sahifalari">
+  {% if data.page > 1 %}<a href="/feed{{ query(params, page=data.page - 1) }}">← Oldingi</a>{% endif %}
+  <span>{{ data.page }}/{{ data.pages }}-sahifa</span>
+  {% if data.page < data.pages %}<a href="/feed{{ query(params, page=data.page + 1) }}">Keyingi →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

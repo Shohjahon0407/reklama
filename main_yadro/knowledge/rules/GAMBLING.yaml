@@ -1,0 +1,98 @@
+# Qimor va bukmekerlik. Draft rules: questions and notes were written from the article texts in
+# knowledge/sources (fetched from lex.uz); a lawyer should review them before the results are relied on.
+# Signals are regexes over the canonical form of the text (see yadro/extract/text.py: lowercase Latin,
+# Cyrillic transliterated, apostrophes removed, ş->sh, ö->o ...). Write them in that form only.
+category:
+  code: GAMBLING
+  title: "Qimor va bukmekerlik"
+  description_for_model: >-
+    Betting shops (bukmeker), casinos, online slots and other risk-based games, lotteries; their brands,
+    promo codes, bonuses, mirror links and apps, also when promoted through sport news or sponsorship.
+
+rules:
+  - id: GAMBLING_01
+    title: "Qimor va tavakkalchilikka asoslangan o'yinlar reklamasi"
+    source_refs: [reklama_qonuni/modda_046, reklama_qonuni/modda_031]
+    question: >-
+      Materialda qimor o'yinlari yoki tavakkalchilikka asoslangan boshqa o'yinlar (bukmeker stavkalari,
+      kazino, slotlar, onlayn tikish o'yinlari) targ'ib qilinyaptimi — shu jumladan brend, havola, ilova,
+      promokod, bonus yoki ro'yxatdan o'tishga chaqiriq orqali?
+    severity: high
+    signals:
+      - '\b(1 ?x ?bet|1 ?x ?stavka|1 ?win|melbet|mostbet|pin ?up|betwinner|parimatch|fonbet|olimp ?bet|leon ?bet|winline|22 ?bet|linebet|megapari|betandyou|vavada|joycasino|stake ?com|1 ?xslots|aviator)\b'
+      - '\bbukmeker\w*'
+      - '\bkazino\w*'
+      - '\bstavka (qo|qabul|tik)\w*'
+      - '\bstavki (na|prinima)\w*'
+      - '\b(pul|stavka) tikish\w*'
+      - '\bfrispin\w*'
+      - '\b(onlayn |online )?slot(lar|i|y)?\b'
+      - '\bruletka\w*'
+      - '\b(jekpot|jackpot|dzhekpot)\b'
+    strong_signals:
+      - '\b(1 ?x ?bet|1 ?win|melbet|mostbet|pin ?up|betwinner|parimatch|linebet|megapari|betandyou|vavada)\b.{0,80}\b(promokod|promo kod|bonus|royxatdan|registrats\w*|frispin\w*|depozit\w*)'
+      - '\b(promokod|promo kod)\b.{0,60}\b(stavk\w*|kazino\w*|bukmeker\w*|frispin\w*)'
+    always_check_in: [GAMBLING]
+    notes_for_model: >-
+      News about betting (e.g. the Committee blocking betting sites, a court case, a sports result) is not
+      advertising. A violation needs promotion: a brand presented attractively, a call to play or register,
+      a promo code, a bonus, a link, an app or a "mirror" address. Sports channels often promote bookmakers
+      through "partner" or "official sponsor" mentions; that is promotion too.
+    signal_tests:
+      positive:
+        - "MELBET orqali stavka qo'ying va bonus oling"
+        - "1xBet промокод на бонус 100%"
+        - "Онлайн казино: фриспины за регистрацию"
+        - "Pul tikish o'yinlarida omad!"
+      negative:
+        - "Markaziy bank asosiy foiz stavkasini 14 foizda saqladi"
+        - "QQSning nol stavkasi qo'llaniladi"
+        - "Ставка НДС снижена"
+        - "Bepul dostavka butun Toshkent bo'ylab"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: GAMBLING_02
+    title: "Lotereya reklamasida voyaga yetmaganlar haqida ogohlantirish yo'q"
+    source_refs: [reklama_qonuni/modda_046]
+    question: >-
+      Material lotereyani reklama qiladimi, va agar shunday bo'lsa, unda voyaga yetmaganlarning lotereyada
+      ishtirok etishiga yo'l qo'yilmasligi haqidagi ogohlantirish bormi?
+    severity: medium
+    signals:
+      - '\blotereya\w*'
+      - '\blotto\b'
+      - '\bstoloto\b'
+    notes_for_model: >-
+      Only lottery advertising is concerned. A prize draw run by a seller to promote its own goods
+      (rag'batlantiruvchi aksiya) is not a lottery under article 21 and is not covered by this rule.
+      The violation is the missing warning about minors; quote the lottery offer as evidence.
+    signal_tests:
+      positive:
+        - "Davlat lotereyasi: chipta oling, million yutib oling"
+        - "Лотерея с призом 100 млн"
+      negative:
+        - "Aksiya: xarid qiling va sovg'a yutib oling"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: GAMBLING_03
+    title: "Qimor brendini boshqa tovar yoki homiylik ko'rinishida reklama qilish"
+    source_refs: [reklama_qonuni/modda_016, reklama_qonuni/modda_046]
+    question: >-
+      Bukmeker yoki kazino brendi (yoki unga adashtirib yuborish darajasida o'xshash belgi) boshqa tovar,
+      sport yangiliklari, homiylik, "zerkalo"/mirror havola yoki ilova ko'rinishida targ'ib qilinyaptimi?
+    severity: high
+    signals:
+      - '\b(1 ?x ?bet|1 ?x ?stavka|1 ?win|melbet|mostbet|pin ?up|betwinner|parimatch|fonbet|olimp ?bet|leon ?bet|winline|linebet|megapari|betandyou|vavada)\b'
+      - '\b(zerkalo|mirror)\b'
+    notes_for_model: >-
+      Article 16 forbids advertising a product in the form of an advertisement of another product whose
+      trademark is identical or confusingly similar to the trademark of a product that may not be advertised.
+      Typical cases: "1xBet sport yangiliklari", a bookmaker named as the sponsor of a broadcast or tournament,
+      a betting app presented as a "sport news" or "prognoz" app. A neutral news mention is not a violation.
+    signal_tests:
+      positive:
+        - "Rasmiy homiy — MELBET"
+        - "Mostbet zerkalo ishlaydigan havola"
+      negative:
+        - "Toshkentda yangi stadion ochildi"
+    fine_ref: reklama_qonuni/modda_047

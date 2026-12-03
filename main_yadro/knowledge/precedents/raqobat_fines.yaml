@@ -1,0 +1,55 @@
+# Raqobat qo'mitasi reklama uchun jarimaga (yoki ma'muriy javobgarlikka) tortgan kompaniya va sahifalar.
+# Faqat ochiq manbalardan, manbadagi yozilishi bilan; har bir yozuv odam tomonidan qayta tekshirilishi kerak.
+#
+# Ishlatilishi: kanal, forward manbasi, @username, domen yoki (kompaniya uchun) post matni mos kelsa,
+# triage `full` va analyses.precedent_hits ("ilgari jarimaga tortilgan" belgisi). Bu hukm emas, faqat
+# ustuvorlik. Hech qachon LLM promptiga qo'shilmaydi.
+#
+# Maydonlar:
+#   name           manbadagi yozilishi (apostroflar ham)
+#   kind           company | page
+#   platform       manbada aytilgani; pages uchun "telegram/instagram" = manba qaysi biri ekanini aytmagan
+#   category       yadro toifasi (umra xizmati litsenziyasiz -> LICENSE_REGISTRY)
+#   decision_date  manba e'lon qilingan sana (qaror sanasi manbada alohida ko'rsatilmagan)
+#   source_url     o'qilgan maqola; press_release - maqola keltirgan Qo'mita xabari (o'qilmagan)
+#   active         false -> moslashtirishda ishlatilmaydi
+#   verified       false -> odam rasmiy manba bilan solishtirmagan
+precedents:
+  # spot.uz, 2026-02-20: "Две компании — Sharofiddin Travel и Fayz Tour Travel — размещали рекламу умра без
+  # оформления соответствующей лицензии." + "обнаружили 12 Telegram-каналов и аккаунтов Instagram,
+  # рекламировавших услуги по организации умра без разрешения".
+  - {name: "Sharofiddin Travel", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Fayz Tour Travel", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Marmaristour.uz", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "rozumbetovjurabek", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "uzmobile_aviakassa", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false, note: "2026-12-02: t.me/uzmobile_aviakassa - Telegram guruh (1 062 a'zo); door1 ga qo'shilmaydi, knowledge/watchlist_groups.yaml"}
+  - {name: "Samarqanddan Umra ziyorati", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Umra Ziyorati", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Fazliddin Umra jamiyati", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Muborak safar", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Qo’qimboyliklar", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Saudiyaga sayohat", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Umra rasmiy", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+  - {name: "Aviakassa721", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false, note: "2026-12-02: t.me/aviakassa721 - shaxsiy akkaunt (user); door1 ga qo'shilmaydi"}
+  - {name: "Nursafar", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2026-02-20", source_url: "https://www.spot.uz/ru/2026/02/20/umra-fines/", press_release: "https://t.me/RaqobatGovUz/11706", active: true, verified: false}
+
+  # uz.kursiv.media, 2025-10-16: "«Mus Ali Tour», «Amirxan Travel» hamda «Travel ata» kompaniyalariga
+  # litsenziyasiz reklama joylashtirgani uchun moliyaviy jarima qo'llandi"; "to'qqizta Telegram va Instagram
+  # kanali (...)" - maqolada to'qqiz deyilgan, lekin qavs ichida yetti nom bor; "«Mustafa Travel» MChJ
+  # mas'ullari ham" javobgarlikka tortilgan.
+  - {name: "Mus Ali Tour", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Amirxan Travel", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Travel ata", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Mustafa Travel", kind: company, platform: null, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false, note: "manbada «Mustafa Travel» MChJ; kanal ekani aytilmagan"}
+  - {name: "Farg‘ona tour 2022", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Saidislom", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Sux Umra ziyorati", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Musaffo Travel", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Haj_2025", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Shaxand va qo‘shni hududlar", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+  - {name: "Leaf travel", kind: page, platform: telegram/instagram, category: LICENSE_REGISTRY, decision_date: "2025-10-16", source_url: "https://uz.kursiv.media/uz/2025-10-16/umra-safarini-noqonuniy-reklama-qilgan-uchta-turfirma-jarimaga-tortildi/", press_release: "https://t.me/RaqobatGovUz/11156", active: true, verified: false}
+
+  # daryo.uz: spec'da "Texnomart, Telegram'dagi telefon reklamasida narx va to'lov shartlari bo'rttirilgan".
+  # Manba sahifasi 2026-12-02 da o'qilmadi (HTTP 403), shuning uchun yozuv o'chirilgan (active: false):
+  # odam maqolani o'qib tasdiqlamaguncha "ilgari jarimaga tortilgan" belgisi qo'yilmaydi.
+  - {name: "Texnomart", kind: company, platform: telegram, category: FINANCE, decision_date: null, source_url: "https://daryo.uz/SSmALBXX", active: false, verified: false, note: "manba o'qilmadi (403); tafsilotlar faqat spec'dan"}

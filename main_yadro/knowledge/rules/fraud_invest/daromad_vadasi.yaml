@@ -1,0 +1,83 @@
+# Shubhali investitsiya sxemalari: daromad va'dasi va kafolati. Draft rules written from knowledge/sources
+# (lex.uz, "Reklama to'g'risida"gi Qonun 42- va 16-moddalar); to be reviewed by a lawyer.
+# The category block must be identical in every file of rules/fraud_invest/.
+# Signals: regexes over the canonical text form (lowercase Latin, no apostrophes, digit groups joined).
+category:
+  code: FRAUD_INVEST
+  title: "Shubhali investitsiya va mablag' jalb qilish sxemalari"
+  description_for_model: >-
+    Offers that collect money from the public with promised income outside licensed financial institutions:
+    crypto "pick"/faucet and mining sites, HYIP and "investment" platforms, deposit plus referral bonus
+    programmes, paid trading or betting "signals", VIP groups, income bots, posts like "oyiga 1000$ daromad"
+    with a referral link. Licensed bank, broker or insurance products belong to FINANCE.
+
+rules:
+  - id: FRAUD_INVEST_01
+    title: "Mablag' jalb qiluvchi sxemada kutilayotgan daromad miqdori e'lon qilingan"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material aholidan mablag' jalb qiluvchi xizmatni (kripto sayt, "pick"/faucet, mayning, HYIP, treyding yoki
+      signal guruhi, pul ishlash boti, depozit va referal dasturi) reklama qilib, kutilayotgan daromad miqdori
+      yoki istiqboldagi foyda haqida ma'lumot beradimi (masalan "oyiga 1000$ daromad", "kuniga 50$ ishlab
+      olasiz")?
+    severity: high
+    signals:
+      - '\d+ ?(\$|dollar\w*|som|sum|usdt|trx) ?(\w+ ){0,3}(daromad|daromat|foyda|ishlab|doxod|pribil|zarabot)\w*'
+      - '\b(daromad|daromat|foyda|doxod|pribil)\w* (\w+ ){0,3}\d+ ?(\$|dollar\w*|usdt|trx)'
+      - '\b(oyiga|kuniga|haftasiga|har oyda|har kuni|v mesyats|v den|v nedelyu) \d+ ?(\$|dollar\w*|usdt|trx|%)'
+      - '\bpassiv\w* (daromad|doxod)\w*'
+    strong_signals:
+      - '\d+ ?(\$|dollar\w*|usdt) ?(\w+ ){0,3}(daromad|daromat|foyda|ishlab|doxod|pribil|zarabot)\w*'
+    features: [income_promise]
+    always_check_in: [FRAUD_INVEST]
+    notes_for_model: >-
+      Article 42 forbids, in advertising of securities and of services that attract money from the public
+      (bank deposits excepted), announcing expected income amounts and future profit. A post that invites
+      people to a site, bot or group where they put money in (deposit, purchase of "levels", paid membership)
+      and names the income they will get is the core case, also when the post is written as a personal story
+      ("men oyiga 1000$ ishlayapman, link pastda"). Bank deposit interest is not this rule. News that only
+      reports someone's income, without inviting anyone, is not advertising.
+    signal_tests:
+      positive:
+        - "Bu saytda oyiga 1000-2000$ daromat qilasiz"
+        - "Kuniga 50$ ishlab olish mumkin, link pastda"
+        - "Пассивный доход 1000$ в месяц"
+      negative:
+        - "Dollar kursi bugun 12 800 so'm bo'ldi"
+        - "Kompaniya daromadi o'tgan yili o'sdi"
+        - "Telefonlar oyiga 99 000 so'mdan bo'lib to'lashga"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: FRAUD_INVEST_02
+    title: "Daromad kafolatlangan yoki yo'qotishsiz natija va'da qilingan"
+    source_refs: [reklama_qonuni/modda_042, reklama_qonuni/modda_016]
+    question: >-
+      Mablag' jalb qiluvchi xizmat (investitsiya, kripto, treyding, signal, stavka strategiyasi, depozit
+      sxemasi) reklamasida daromad yoki natija kafolatlanadimi, yoki pul yo'qotilmasligi va'da qilinadimi
+      ("100% kafolat", "yutqazmaysiz", "minussiz", "bez minus", "risksiz daromad")?
+    severity: high
+    signals:
+      - '\b(daromad|daromat|foyda|doxod|pribil|natija|yutuq|profit)\w* (\w+ ){0,3}kafolat\w*'
+      - '\bkafolat\w* (\w+ ){0,3}(daromad|daromat|foyda|doxod|pribil|natija|yutuq|profit)\w*'
+      - '\b100 ?% (kafolat|daromad|daromat|foyda|garanti\w*|natija|yutuq|ishonch\w*)'
+      - '\b(yutqazmaysiz|minussiz|bez minus\w*|risksiz|bez riska|bez riskov)\b'
+      - '\bgarantirovann\w* (doxod|pribil\w*|zarabot\w*|rezultat\w*|vyigrysh\w*)'
+    strong_signals:
+      - '\b(yutqazmaysiz|minussiz|bez minus\w*)\b'
+      - '\b100 ?% (kafolat|daromad|daromat|foyda|garanti\w*)'
+    always_check_in: []
+    notes_for_model: >-
+      Article 42 forbids guaranteeing income and announcing expected profit in advertising of services that
+      attract money from the public; a promise that the money cannot be lost ("minussiz", "yutqazmaysiz") is
+      the same claim. Article 16 forbids advertising that misleads by hiding essential conditions of use — here
+      the risk of losing the money. A shop's product warranty ("1 yil kafolat") is not about income: put the
+      rule into no_violation_rules in that case.
+    signal_tests:
+      positive:
+        - "100% kafolat bilan daromad"
+        - "Minussiz signallar, yutqazmaysiz"
+        - "Гарантированная прибыль без риска"
+      negative:
+        - "Telefonlarga 1 yil rasmiy kafolat beriladi"
+        - "100% paxtadan tikilgan ko'ylaklar"
+    fine_ref: reklama_qonuni/modda_047

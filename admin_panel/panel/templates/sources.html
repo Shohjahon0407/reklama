@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Manbalar{% endblock %}
+{% block content %}
+{% set unverified = data.sources|rejectattr('verified')|list %}
+<h2>Manbalar (qonun moddalari)</h2>
+{% if just_verified %}<div class="action-msg ok">{{ just_verified.label }} tasdiqlandi. Barcha manbalar tasdiqlandi.</div>{% endif %}
+<p class="small">{{ data.sources|length }} ta manba, tasdiqlanmagan: <strong>{{ unverified|length }}</strong>.
+  {% if next_ref %}<a href="/sources/{{ next_ref }}" role="button" class="outline" style="padding:.2rem .7rem">Tasdiqlashni boshlash →</a>{% endif %}</p>
+<p class="muted">Tasdiq — inson saqlangan matnni lex.uz dagi rasmiy matn bilan solishtirib chiqqanini bildiradi. U
+  <code>rules_version</code> ni o'zgartirmaydi; ishlab turgan yadro uni qayta ishga tushgandan keyin hisobga oladi.</p>
+<div class="scroll">
+<table class="compact striped">
+  <thead><tr><th>Manba</th><th>Hujjat</th><th>Modda</th><th>lex.uz</th><th>Holat</th><th>Qoidalar</th></tr></thead>
+  <tbody>
+  {% for s in data.sources %}
+  <tr>
+    <td class="nowrap"><a href="/sources/{{ s.ref }}">{{ s.ref }}</a></td>
+    <td class="small">{{ s.document or '—' }}</td>
+    <td>{{ s.article or '—' }}{% if s.title %}<br><span class="muted small">{{ s.title }}</span>{% endif %}</td>
+    <td>{% if s.url %}<a href="{{ s.url|safe_url }}" target="_blank" rel="noopener noreferrer">ochish ↗</a>{% else %}—{% endif %}</td>
+    <td>{% if s.verified %}<span class="badge ok">tasdiqlangan</span><br><span class="muted small">{{ s.verified_by or '' }} {{ s.verified_at or '' }}</span>
+        {% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}
+        {% if s.is_todo %}<span class="badge err">matn yo'q (TODO)</span>{% endif %}
+        {% if s.text_sha256_ok is false %}<span class="badge err">matn o'zgargan</span>{% endif %}
+        {% if s.error %}<span class="badge err" title="{{ s.error }}">fayl xatosi</span>{% endif %}</td>
+    <td class="small">{{ s.used_by|join(', ') or '—' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

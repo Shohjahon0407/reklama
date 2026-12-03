@@ -1,0 +1,48 @@
+{% set d = data %}
+<div id="tv-progress" {% if not settings.read_only %}hx-get="/partials/tv-progress{% if requested_day %}?day={{ requested_day }}{% endif %}"
+     hx-trigger="every 5s" hx-swap="outerHTML"{% endif %}>
+  <div class="section-heading">
+    <h2>Jarayon</h2>
+    <span class="muted">{{ d.updated_at|tks }} · har 5 soniyada yangilanadi</span>
+  </div>
+  <section class="metric-grid" aria-label="TV jarayoni">
+    <div class="metric-card">
+      <span class="metric-label">Oynalar (shu kun)</span>
+      <strong class="metric-value">{{ (d.windows.get('captured', 0) + d.windows.get('processed', 0))|num }} <span>/ {{ d.windows_total|num }}</span></strong>
+      <span class="muted">navbatda {{ d.windows.get('pending', 0) }}{% if d.windows.get('failed') %} · xato {{ d.windows.failed }}{% endif %}{% if d.windows.get('drm_blocked') %} · DRM {{ d.windows.drm_blocked }}{% endif %}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Yozilmoqda</span>
+      <strong class="metric-value">{{ d.running|length }}</strong>
+      <span class="muted">yozilgan {{ d.captures.get('ok', 0) }} · qayta ishlangan {{ d.processed }}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Reklama bloklari</span>
+      <strong class="metric-value">{{ d.counts.blocks|num }}</strong>
+      <span class="muted">efirlar {{ d.counts.airings|num }}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Noyob roliklar</span>
+      <strong class="metric-value">{{ d.counts.creatives|num }}</strong>
+      <span class="muted">yadroda: {% for k, v in d.items|dictsort %}{{ k }} {{ v }}{% if not loop.last %} · {% endif %}{% else %}—{% endfor %}</span>
+    </div>
+  </section>
+
+  {% if d.running %}
+  <section class="surface">
+    <h3>Hozir yozilayotgan oynalar</h3>
+    <ul class="activity-list">
+      {% for r in d.running %}
+      <li><code>{{ r.name }}</code> · {{ r.size|filesize }} · ~{{ r.seconds_est|dur }} efir · oxirgi yozuv {{ r.modified|hms }}</li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">Arxiv real vaqtda suriladi: 9 daqiqalik oyna ~9 daqiqada yoziladi.</p>
+  </section>
+  {% endif %}
+
+  <details class="disclosure">
+    <summary>door2 jurnali (oxirgi {{ d.log|length }} qator)</summary>
+    <pre class="small">{% for line in d.log %}{{ line }}
+{% endfor %}</pre>
+  </details>
+</div>

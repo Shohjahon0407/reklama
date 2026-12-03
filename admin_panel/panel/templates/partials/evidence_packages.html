@@ -1,0 +1,16 @@
+<h3>Dalil paketi</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Dalil paketlari jadvali">
+<table class="compact"><thead><tr><th>#</th><th>Yaratilgan</th><th>Fayl</th><th>zip sha256 (yaxlitlik belgisi)</th><th>Holat</th></tr></thead><tbody>
+{% for e in a.evidence %}
+<tr><td>{{ e.id }}</td><td class="nowrap">{{ e.created_at|tk }}</td>
+  <td class="small">{% if e.current and e.zip_present %}<a href="/evidence/{{ e.id }}.zip" download>{{ e.zip_path.rsplit('/', 1)[-1] }}</a> ({{ e.zip_bytes|filesize }}){% else %}{{ e.zip_path }}{% endif %}
+    <br><span class="muted">{{ e.files }} fayl, {{ e.size_bytes|filesize }}{% if e.post_deleted %} · post o'chirilgan paytda qurilgan{% endif %}</span></td>
+  <td class="small"><code>{{ e.zip_sha256 }}</code><br><span class="muted">manifest <code>{{ e.manifest_sha256[:16] }}…</code></span></td>
+  <td class="small">{% if not e.current %}<span class="badge">eski (qayta qurilgan)</span>
+    {% elif not e.zip_present %}<span class="badge err">zip topilmadi</span>
+    {% elif e.sha_ok %}<span class="badge ok">sha256 mos</span>
+    {% else %}<span class="badge err">sha256 mos emas: fayl o'zgargan</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+<p class="muted small">Tekshirish: <code>python -m yadro evidence verify &lt;zip&gt;</code>. Eski qatorlar tarix uchun: o'sha post uchun paket qayta qurilganda zip almashtiriladi.</p>

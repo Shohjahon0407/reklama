@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Qoidalar{% endblock %}
+{% block content %}
+<h2>Qoidalar</h2>
+<p class="small">Joriy <code>rules_version</code>: <strong>{{ data.version or '—' }}</strong>
+  {% if data.analyses_by_version %} · joriy tahlillar versiya bo'yicha:
+    {% for v, n in data.analyses_by_version.items() %}<span class="badge {{ 'ok' if v == data.version else 'warn' }}">{{ v }}: {{ n }}</span>{% endfor %}
+  {% endif %}</p>
+{% if data.file_errors %}<p class="warn-text">Fayl xatolari:</p><ul class="small warn-text">{% for e in data.file_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+{% set errors = data.problems|select('startswith', '[error]')|list %}
+{% if errors %}<p class="warn-text">Bilim bazasida xatolar bor — yadro ishga tushmaydi:</p><ul class="small warn-text">{% for p in errors %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+{% if not data.core.available %}<p class="muted">Signal sonlari yo'q: {{ data.core.message }}</p>{% endif %}
+<div class="scroll">
+<table class="compact striped">
+  <thead><tr><th>ID</th><th>Toifa</th><th>Nomi</th><th>Daraja</th><th>Signallar</th><th>Manbalar</th><th class="num">Signallar soni</th></tr></thead>
+  <tbody>
+  {% for r in data.rules %}
+  <tr id="{{ r.id }}">
+    <td class="nowrap"><strong>{{ r.id }}</strong>{% if not r.enabled %}<br><span class="badge">o'chiq</span>{% endif %}{% if r.uses_registry %}<br><span class="badge">reyestr</span>{% endif %}</td>
+    <td>{{ r.category }}<br><span class="muted">{{ r.category_title or '' }}</span></td>
+    <td>{{ r.title }}<details><summary class="small">savol</summary><p class="small">{{ r.question }}</p></details></td>
+    <td><span class="badge {{ r.severity }}">{{ r.severity|label('severity') }}</span>
+      {% for gate, sev in r.severity_by_gate.items() %}<br><span class="muted small">{{ gate }}: {{ sev }}</span>{% endfor %}</td>
+    <td class="small">
+      {% for s in r.signals %}<code>{{ s }}</code><br>{% endfor %}
+      {% for s in r.strong_signals %}<strong>kuchli:</strong> <code>{{ s }}</code><br>{% endfor %}
+      {% if r.features %}belgilar: {{ r.features|join(', ') }}<br>{% endif %}
+      {% if r.always_check_in %}doim tekshiriladi: {{ r.always_check_in|join(', ') }}{% endif %}
+      {% if not (r.signals or r.strong_signals or r.features or r.always_check_in) %}—{% endif %}
+    </td>
+    <td class="small">
+      {% for ref in r.source_refs %}<a href="/sources/{{ ref.ref }}">{{ ref.label }}</a>
+        {% if ref.verified_now %}<span class="badge ok">tasdiqlangan</span>{% elif ref.verified_now is none %}<span class="badge err">yo'q</span>{% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}<br>{% endfor %}
+      {% if r.fine_ref %}javobgarlik: <a href="/sources/{{ r.fine_ref.ref }}">{{ r.fine_ref.label }}</a>{% endif %}
+    </td>
+    <td class="num">{% if r.signal_count %}<a href="/violations?rule={{ r.id }}">{{ r.signal_count }}</a>{% else %}{{ r.signal_count|num }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if data.precedents %}
+<h3>Pretsedentlar: ilgari jarimaga tortilganlar ({{ data.precedents|length }})</h3>
+<p class="muted small">knowledge/precedents/. Kanal, forward manbasi, @username, domen yoki (kompaniya uchun) post matni mos
+  kelsa, tahlilda "ilgari jarimaga tortilgan" belgisi chiqadi. Bu hukm emas; har yozuvni odam rasmiy manba bilan tekshirishi kerak.</p>
+<div class="scroll">
+<table class="compact striped">
+  <thead><tr><th>Nomi</th><th>Turi</th><th>Platforma</th><th>Toifa</th><th>Sana</th><th>Manba</th><th>Holat</th></tr></thead>
+  <tbody>
+  {% for p in data.precedents %}
+  <tr><td>{{ p.name }}{% if p.note %}<br><span class="muted small">{{ p.note }}</span>{% endif %}</td>
+    <td>{{ p.kind|label('precedent_kind') }}</td><td>{{ p.platform or '—' }}</td><td>{{ p.category or '—' }}</td>
+    <td class="nowrap">{{ p.decision_date or '—' }}</td>
+    <td>{% if p.source_url %}<a href="{{ p.source_url|safe_url }}" target="_blank" rel="noopener noreferrer">maqola ↗</a>{% else %}—{% endif %}</td>
+    <td>{% if p.verified %}<span class="badge ok">tasdiqlangan</span>{% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}
+      {% if not p.active %}<span class="badge">o'chiq</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% set warnings = data.problems|reject('startswith', '[error]')|list %}
+{% if warnings %}
+<details><summary class="small">Ogohlantirishlar ({{ warnings|length }})</summary><ul class="small">{% for p in warnings %}<li>{{ p }}</li>{% endfor %}</ul></details>
+{% endif %}
+{% endblock %}

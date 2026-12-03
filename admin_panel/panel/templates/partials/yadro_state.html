@@ -1,0 +1,15 @@
+{% macro yadro_state(status, read_only) %}
+{% if read_only %}<span class="badge">DEMO</span>
+{% elif status.analysing_now %}
+<span class="engine-state"><span class="engine-dot" aria-hidden="true"></span> Yadro ishlayapti</span>
+{% elif status.yadro.pid %}<span class="badge ok">Navbatni kutmoqda</span>
+{% elif status.yadro.lock_checked %}<span class="badge">Yadro o'chiq</span>
+{% else %}<span class="badge warn">Holat aniqlanmadi</span>{% endif %}
+{% endmacro %}
+
+{% macro gemini_wait(status, read_only) %}
+{% if status.yadro.details.get('gemini_deferred') and not read_only %}
+<p class="muted"><span class="warn-text">Gemini tekshiruvini kutmoqda {{ status.yadro.details.gemini_deferred|num }} ta</span>
+  · eng yaqin urinish {{ status.yadro.details.gemini_next_at|tk }}</p>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,36 @@
+name: e_money_systems
+title: Elektron pullar tizimlari reyestri
+source_url: https://cbu.uz/upload/medialibrary/8c1/os8dkf124k79ineg1os0n48ndl80ztqe/Elektron_pullar_tizimi_reyestri.xlsx
+source_page: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+fetched_at: '2026-12-02T05:15:44+00:00'
+row_count: 12
+sha256: d73f86035af87f30203882f63dae6d85056bbf5b5aeaa08d93ec18143dd4ed2c
+raw_sha256: 148cbca4045c0a8c6e87e3b69ad94bf72542ee9db75b4571f0c6aa9154753983
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 'litsenziya raqami yo''q: tizim va operator nomi bo''yicha'
+publisher: cbu.uz (Markaziy bank)
+services:
+- payment
+as_of: null
+raw_files:
+- url: https://cbu.uz/uz/
+  final_url: https://cbu.uz/uz/
+  file: registry_cache/e_money_systems/20261202T051544Z.html
+  sha256: ac7c735cc09ceca68462c2f404ccaf6e0c8c3c97a57a1d351c9107688d09b52f
+  bytes: 427315
+  fetched_at: '2026-12-02T05:14:01+00:00'
+- url: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+  final_url: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+  file: registry_cache/e_money_systems/20261202T051544Z.2.html
+  sha256: b3a4143baa9f9edbf1c8c3fdcbc8d469c5f1ea62054f637e1efc4f50ab55743b
+  bytes: 191012
+  fetched_at: '2026-12-02T05:15:42+00:00'
+- url: https://cbu.uz/upload/medialibrary/8c1/os8dkf124k79ineg1os0n48ndl80ztqe/Elektron_pullar_tizimi_reyestri.xlsx
+  final_url: https://cbu.uz/upload/medialibrary/8c1/os8dkf124k79ineg1os0n48ndl80ztqe/Elektron_pullar_tizimi_reyestri.xlsx
+  file: registry_cache/e_money_systems/20261202T051544Z.3.xlsx
+  sha256: e0316f2a2ceeeb58efe7fd14aa8882bf80c6557586eecbeb4310ee6840d1a08c
+  bytes: 6284
+  fetched_at: '2026-12-02T05:15:44+00:00'

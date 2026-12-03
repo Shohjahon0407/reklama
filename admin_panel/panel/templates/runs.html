@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Jarayonlar{% endblock %}
+{% block content %}
+<h2>Jarayonlar va xatolar</h2>
+
+<h3>Parser aylanishlari</h3>
+<table class="compact striped">
+  <thead><tr><th>Boshlandi</th><th>Tugadi</th><th>Davomiylik</th><th>Rejim</th><th class="num">Kanallar</th><th class="num">Yangi</th><th class="num">Tahrir</th><th class="num">Xatolar</th></tr></thead>
+  <tbody>
+  {% for c in data.cycles %}
+  <tr><td class="nowrap">{{ c.started_at|tks }}</td>
+    <td class="nowrap">{% if c.running %}<span class="badge warn">ketmoqda</span>{% else %}{{ c.finished_at|hms }}{% endif %}</td>
+    <td>{{ c.duration_sec|dur }}</td><td>{{ c.mode or '—' }}</td><td class="num">{{ c.channels }}</td>
+    <td class="num">{{ c.new_count }}</td><td class="num">{{ c.edited_count }}</td>
+    <td class="num {{ 'warn-text' if c.error_count else '' }}">{{ c.error_runs }} / {{ c.error_count }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">Aylanishlar yo'q.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<details>
+<summary>Oxirgi 100 ta ishga tushish (fetch_runs)</summary>
+<div class="scroll">
+<table class="compact striped">
+  <thead><tr><th>#</th><th>Boshlandi</th><th>Davomiylik</th><th>Kanal</th><th>Rejim</th><th>Holat</th><th class="num">Sahifa</th><th class="num">Yangi</th><th class="num">Tahrir</th><th class="num">O'zgarmagan</th><th class="num">Media</th><th>Xatolar</th></tr></thead>
+  <tbody>
+  {% for x in data.runs %}
+  <tr><td>{{ x.id }}</td><td class="nowrap">{{ x.started_at|tks }}</td><td>{{ x.duration_sec|dur }}</td>
+    <td>{% if x.username %}@{{ x.username }}{% else %}<span class="muted">video navbati</span>{% endif %}</td><td>{{ x.mode }}</td>
+    <td><span class="badge {{ 'ok' if x.status == 'ok' else ('warn' if x.status in ('running', 'partial', 'skipped') else 'err') }}">{{ x.status|label('run_status') }}</span></td>
+    <td class="num">{{ x.pages_fetched }}</td><td class="num">{{ x.new_count }}</td><td class="num">{{ x.edited_count }}</td>
+    <td class="num">{{ x.unchanged_count }}</td><td class="num">{{ x.media_stored }}</td>
+    <td class="small">{% for e in x.errors[:3] %}{{ e.get('error') if e is mapping else e }}{% if not loop.last %}; {% endif %}{% endfor %}{% if x.errors|length > 3 %} … (+{{ x.errors|length - 3 }}){% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</details>
+
+<h3>Kanal xatolari</h3>
+{% if data.channel_errors %}
+<table class="compact striped">
+  <thead><tr><th>Kanal</th><th>Qachon</th><th>Holat</th><th>Xato</th></tr></thead>
+  <tbody>
+  {% for e in data.channel_errors %}
+  <tr><td>{% if e.username %}<a href="/feed?channel={{ e.username }}">@{{ e.username }}</a>{% else %}—{% endif %}{% if e.run_id is none %} <span class="badge">joriy holat</span>{% endif %}</td>
+    <td class="nowrap">{{ e.at|tks }}</td><td>{{ e.status }}</td><td class="small">{{ e.message }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">Kanal xatolari yo'q.</p>{% endif %}
+
+<h3>Video navbati</h3>
+<p class="small">{% for st, n in data.video_counts.items() %}<span class="badge {{ 'ok' if st == 'stored' else ('warn' if st in ('queued', 'deferred') else 'err') }}">{{ st|label('media_status') }}: {{ n }}</span> {% endfor %}</p>
+{% if data.videos %}
+<details>
+<summary>Navbatda / kechiktirilgan / xato videolar ({{ data.videos|length }})</summary>
+<table class="compact striped">
+  <thead><tr><th>Post</th><th>Holat</th><th>Sabab</th><th class="num">Urinish</th><th>Keyin yuklasa bo'ladimi</th><th class="num">Hajm</th><th class="num">Davomiylik</th><th>Tekshirilgan</th></tr></thead>
+  <tbody>
+  {% for v in data.videos %}
+  <tr><td><a href="/items/{{ v.item_id }}">{{ v.external_ref }}</a></td>
+    <td><span class="badge {{ 'err' if v.status == 'failed' else 'warn' }}">{{ v.status|label('media_status') }}</span></td>
+    <td class="small">{{ v.reason or '—' }}</td><td class="num">{{ v.attempts if v.attempts is not none else '—' }}</td>
+    <td>{{ 'ha' if v.downloadable else 'yo\'q' }}</td><td class="num">{{ v.size_bytes|filesize }}</td>
+    <td class="num">{{ v.duration_sec ~ ' s' if v.duration_sec else '—' }}</td><td class="small">{{ v.checked_at or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</details>
+{% endif %}
+
+<h3>Yadro xatolari</h3>
+{% if not data.core.available %}<p class="muted">{{ data.core.message }} — urinishlar soni va xato matnlari core.db da.</p>{% endif %}
+{% if data.core_errors %}
+<table class="compact striped">
+  <thead><tr><th>Post</th><th>Kanal</th><th class="num">Urinishlar</th><th>Oxirgi xato</th></tr></thead>
+  <tbody>
+  {% for e in data.core_errors %}
+  <tr><td><a href="/items/{{ e.item_id }}">{{ e.external_ref or e.item_id[:8] }}</a></td><td>{{ e.channel or '—' }}</td>
+    <td class="num">{{ e.attempts if e.attempts is not none else '—' }}</td><td class="small warn-text">{{ e.last_error or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">"error" holatidagi post yo'q.</p>{% endif %}
+
+{% if data.processing %}
+<h4>Hozir processing holatida ({{ data.processing|length }})</h4>
+<table class="compact"><thead><tr><th>Post</th><th>Olingan</th><th class="num">Urinishlar</th></tr></thead><tbody>
+{% for e in data.processing %}
+<tr><td><a href="/items/{{ e.item_id }}">{{ e.external_ref or e.item_id[:8] }}</a></td><td>{{ e.claimed_at|tks }} ({{ e.claimed_at|ago }})</td><td class="num">{{ e.attempts if e.attempts is not none else '—' }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+
+{% if data.analysis_errors %}
+<h4>Xato bilan tugagan tahlillar (oxirgi {{ data.analysis_errors|length }})</h4>
+<table class="compact striped"><thead><tr><th>#</th><th>Post</th><th>Turi</th><th>Qachon</th><th>Xato</th></tr></thead><tbody>
+{% for e in data.analysis_errors %}
+<tr><td>{{ e.id }}</td><td><a href="/items/{{ e.item_id }}">{{ e.item_id[:8] }}…</a></td><td>{{ e.trigger|label('trigger') }}</td><td class="nowrap">{{ e.finished_at|tks }}</td><td class="small warn-text">{{ e.error or '—' }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+{% endblock %}

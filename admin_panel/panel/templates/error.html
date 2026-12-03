@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Xato{% endblock %}
+{% block content %}
+<h2>Ma'lumotni ko'rsatib bo'lmadi</h2>
+<p class="warn-text">{{ message }}</p>
+<p class="muted">door1.db: {{ settings.door1_db }}<br>core.db: {{ settings.core_db }}</p>
+<p><a href="/">Bosh sahifaga</a></p>
+{% endblock %}

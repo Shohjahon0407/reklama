@@ -1,0 +1,84 @@
+name: microfinance
+title: Mikromoliya tashkilotlari
+source_url: https://cbu.uz/uz/credit-organizations/microcredit/
+source_page: https://cbu.uz/uz/
+fetched_at: '2026-12-02T05:15:27+00:00'
+row_count: 143
+sha256: 74fe9ca36c8b734cae93c0b30e24ec7b0482a2024f34b6a8382ecb438b17cae6
+raw_sha256: fcb9be0d1adf11f033f9d11a8fe1a6f0808041b5acad3ad276b3603a8c25a12c
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 10 sahifa, 143 ta tashkilot
+publisher: cbu.uz (Markaziy bank)
+services:
+- mfo
+as_of: null
+raw_files:
+- url: https://cbu.uz/uz/
+  final_url: https://cbu.uz/uz/
+  file: registry_cache/microfinance/20261202T051527Z.html
+  sha256: ac7c735cc09ceca68462c2f404ccaf6e0c8c3c97a57a1d351c9107688d09b52f
+  bytes: 427315
+  fetched_at: '2026-12-02T05:14:01+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/
+  file: registry_cache/microfinance/20261202T051527Z.2.html
+  sha256: 36fd294544f2085223473e6ddc6e608daa6625423a5d3bd64a5f55bc0866c808
+  bytes: 221986
+  fetched_at: '2026-12-02T05:15:12+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=2
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=2
+  file: registry_cache/microfinance/20261202T051527Z.3.html
+  sha256: a479345a49d79b16481636cdf79d75e403ae8a4be6e6ff49fed3685aa2e278fa
+  bytes: 222190
+  fetched_at: '2026-12-02T05:15:14+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=3
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=3
+  file: registry_cache/microfinance/20261202T051527Z.4.html
+  sha256: 10042e4260b74423e6b5d9d15d71d48e3953b063036ec1169c79d10a648eb0b7
+  bytes: 222324
+  fetched_at: '2026-12-02T05:15:16+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=4
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=4
+  file: registry_cache/microfinance/20261202T051527Z.5.html
+  sha256: df518d881eb267dda9757916f6cf8b76e4af256f69fbf218ea74f94977ef7510
+  bytes: 222282
+  fetched_at: '2026-12-02T05:15:17+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=5
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=5
+  file: registry_cache/microfinance/20261202T051527Z.6.html
+  sha256: 821cb2a52b05211c31291aecfa3c694b92a34d97a85a468b0f357c3496ee02c0
+  bytes: 222210
+  fetched_at: '2026-12-02T05:15:19+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=6
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=6
+  file: registry_cache/microfinance/20261202T051527Z.7.html
+  sha256: 34c29b3258738c2d7ef7b4216ae23fd7ae3b751c39eb4b78b99564060b3d84c0
+  bytes: 222249
+  fetched_at: '2026-12-02T05:15:21+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=7
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=7
+  file: registry_cache/microfinance/20261202T051527Z.8.html
+  sha256: 8f98cae6f7e72a8ab4f74db564bc2479aee5433613fbbbcdd8c0e0be93918e1f
+  bytes: 222265
+  fetched_at: '2026-12-02T05:15:22+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=8
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=8
+  file: registry_cache/microfinance/20261202T051527Z.9.html
+  sha256: d3ddf0e8b2a9d73e6f55988223ad28537d912d1d27a00c83af49298d353d6ac7
+  bytes: 222291
+  fetched_at: '2026-12-02T05:15:24+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=9
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=9
+  file: registry_cache/microfinance/20261202T051527Z.10.html
+  sha256: 4e78b781261073607902c0b585c33fb53c9ecc57c336c9074ec3bbe49556afec
+  bytes: 222353
+  fetched_at: '2026-12-02T05:15:26+00:00'
+- url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=10
+  final_url: https://cbu.uz/uz/credit-organizations/microcredit/?PAGEN_1=10
+  file: registry_cache/microfinance/20261202T051527Z.11.html
+  sha256: 67d87edbac0a52977b4f62a2df23bfdf74ddb9a3e23d39cbf96c685e7b1f5ed1
+  bytes: 216455
+  fetched_at: '2026-12-02T05:15:27+00:00'

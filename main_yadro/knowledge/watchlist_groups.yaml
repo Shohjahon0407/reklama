@@ -1,0 +1,29 @@
+# Telegram guruhlari va shaxsiy akkauntlar: door1 ularni yig'maydi (t.me/s/ guruh postlarini ko'rsatmaydi),
+# shuning uchun bu yerda faqat ro'yxat sifatida turadi (Door 2 / keyingi bosqich uchun).
+# Ma'lumot t.me/<username> ochiq sahifasidan, kuzatilgan sanasi bilan; verified: false — odam tekshirmagan.
+# Yangilash: python -m yadro probe <username> --force
+groups:
+  - username: ozish_ginekolog
+    node_type: group
+    title: "SOGʻLOM TEZ OZISH"
+    members: 18984
+    observed_at: 2026-12-02
+    description_excerpt: "Ushbu guruhda siz xalqaro darajadagi dietolog bilan: * Dorilarsiz * Dietasiz * Razden usullarisiz bir oyda kamida 6-12 kg va"
+    why: "ozish va'dasi (bir oyda 6-12 kg); PROHIBITED_GOODS / noto'g'ri reklama nomzodi"
+    source_url: https://t.me/ozish_ginekolog
+    verified: false
+
+  - username: uzmobile_aviakassa
+    node_type: group
+    title: "🔹TILLA TANGA AVIAKASSA"
+    members: 1062
+    observed_at: 2026-12-02
+    description_excerpt: "Simkartaga ulanish (faqat Uzmobile) - Oltin raqamlar - Uzimei (chet eldan kelgan telefonni registrtatsiya qilish) - AVIA"
+    why: "Raqobat qo'mitasi umra reklamasi uchun jarimaga tortgan sahifalar ro'yxatida (knowledge/precedents/raqobat_fines.yaml)"
+    source_url: https://t.me/uzmobile_aviakassa
+    verified: false
+
+# Qo'shilmaganlar:
+#   aviator_signal - kanal (50 777 obunachi), preview o'chirilgan, tavsifda "(Idia time)", "Official 1win Manager":
+#                    O'zbekistonga qaratilmagan -> out_of_scope (yadro scope / funnel_nodes.scope).
+#   aviakassa721   - shaxsiy akkaunt (user), pretsedent bazasida qoladi.

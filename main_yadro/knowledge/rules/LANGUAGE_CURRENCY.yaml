@@ -1,0 +1,70 @@
+# Davlat tili va valyuta. Cross-cutting: these rules are triggered for any ad by deterministic features
+# (yadro/prefilter.py), whatever its subject category. Draft rules written from knowledge/sources.
+category:
+  code: LANGUAGE_CURRENCY
+  title: "Davlat tili va valyuta"
+  description_for_model: >-
+    Not a subject of advertising: language and currency requirements are checked automatically for every ad.
+    Do not choose this category for an ad.
+
+rules:
+  - id: LANGUAGE_CURRENCY_01
+    title: "Narx (tarif) chet el valyutasida ko'rsatilgan"
+    source_refs: [reklama_qonuni/modda_016]
+    question: >-
+      Reklamada reklama qilinayotgan tovar yoki xizmatning narxi (tarifi) chet el valyutasida ($, USD, €, EUR,
+      у.е., rubl va h.k.) ko'rsatilganmi?
+    severity: medium
+    features: [foreign_currency]
+    notes_for_model: >-
+      Article 16 forbids showing prices (tariffs) in a foreign currency. It concerns the advertised offer's own
+      price, including "у.е." (conventional units). Exchange-rate news, a price abroad in a news story or an
+      amount of foreign investment is not a price of an advertised product. If the price is given both in
+      so'm and in a foreign currency, it is still shown in a foreign currency; reflect that in confidence.
+    signal_tests:
+      positive: []
+      negative: []
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: LANGUAGE_CURRENCY_02
+    title: "Reklama davlat tilida emas"
+    source_refs: [reklama_qonuni/modda_006, davlat_tili_qonuni/modda_020]
+    question: >-
+      Reklama O'zbekiston Respublikasining davlat tilida (o'zbek tilida, lotin yoki kirill yozuvida)
+      tarqatilganmi, yoki faqat boshqa tilda berilganmi?
+    severity: medium
+    severity_by_gate:
+      telegram: info
+      instagram: info
+      citizen_bot: medium
+      advertiser: medium
+    features: [no_state_language]
+    notes_for_model: >-
+      Article 6 requires advertising in the state language; translations may follow. It does not apply to
+      advertising placed on internet resources that publish materials only in foreign languages, which is why
+      for online channels this is informational only. Registered trademarks and logos may stay in their
+      original language: a brand name in Latin letters is not a violation by itself.
+    signal_tests:
+      positive: []
+      negative: []
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: LANGUAGE_CURRENCY_03
+    title: "Tarjima asosiy ma'noni buzadi yoki chet el so'zlari mazmunni buzadi"
+    source_refs: [reklama_qonuni/modda_006, reklama_qonuni/modda_016]
+    question: >-
+      Reklamada davlat tilidagi matn bilan birga boshqa tildagi matn bo'lsa, tarjima davlat tilidagi asosiy
+      ma'noni buzib ko'rsatadimi (masalan muhim shart faqat bir tilda berilgan yoki tillarda narx, muddat,
+      shartlar farq qiladi), yoki axborot mazmunini buzadigan chet el so'zlari ishlatilganmi?
+    severity: low
+    severity_by_gate:
+      telegram: info
+      instagram: info
+    features: [mixed_language]
+    notes_for_model: >-
+      Compare the parts in different languages. A violation is a real difference in meaning (different price,
+      different conditions, a disclaimer present in one language only), not just the presence of two languages.
+    signal_tests:
+      positive: []
+      negative: []
+    fine_ref: reklama_qonuni/modda_047

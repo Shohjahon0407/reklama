@@ -1,0 +1,118 @@
+# Yadro settings. Relative paths are resolved against main_yadro/.
+# Secrets live only in main_yadro/.env (see .env.example). YADRO_SETTINGS points to another file.
+
+core_db_url:            # empty: sqlite:///<core_data>/core.db ; YADRO_CORE_DB_URL overrides
+core_data_dir: core_data
+knowledge_dir: knowledge
+
+doors:
+  telegram:
+    data_dir:           # empty: reader default (main_yadro/door1_data, or DOOR1_DATA_DIR)
+  tv:
+    data_dir:           # empty: reader default (main_yadro/door2_data, or DOOR2_DATA_DIR)
+
+llm:
+  provider: gemini      # gemini | mock (mock is refused on real door data without --allow-mock)
+  max_concurrency: 4
+  max_retries: 4
+  backoff_base_sec: 2
+  backoff_max_sec: 60
+  # Gemini 3.6+ ignores temperature/top_p/top_k ("deprecated"); leave empty unless a model needs it.
+  temperature:
+  # Client-side requests per minute per model. The current key is on the Gemini Free Tier: 429 "limit: 5"
+  # for gemini-4-hydrogen was seen on 2026-12-02. Raise or remove after billing is enabled.
+  rpm:
+    gemini-4-hydrogen: 5
+    gemini-3.5-flash-lite: 15
+  stages:
+    classify: {model: gemini-3.5-flash-lite, thinking_level: minimal, max_output_tokens: 2048, timeout_sec: 90}
+    vision:   {model: gemini-3.5-flash-lite, thinking_level: minimal, max_output_tokens: 6144, timeout_sec: 120}
+    legal:    {model: gemini-4-hydrogen, fallback_model: gemini-3.5-flash-lite, thinking_level: medium, max_output_tokens: 8192, timeout_sec: 240}
+    summary:  {model: gemini-4-hydrogen, fallback_model: gemini-3.5-flash-lite, thinking_level: low, max_output_tokens: 1024, timeout_sec: 120}
+    legal_minimal: {model: gemini-3.5-flash-lite, thinking_level: low, max_output_tokens: 2048, timeout_sec: 90}
+
+stt:
+  # First provider with a key is used; none -> the audio stage is skipped and recorded.
+  providers: [voicelab, aisha, gemini]
+  aisha:
+    base_url: https://back.aisha.group
+    sync_max_sec: 60      # longer audio goes through the async (v2) task API
+    poll_interval_sec: 5
+    timeout_sec: 600
+  gemini:
+    # gemini-3.5-transcribe answered 404 (not available for this key) on 2026-12-02; a general
+    # multimodal model is asked for a verbatim transcript instead, billed by tokens.
+    model: gemini-3.5-flash-lite
+    language_codes: [uz-UZ, ru-RU]
+    timeout_sec: 600
+
+# USD per 1M tokens (per minute for transcription). Verify at https://aistudio.google.com/docs/pricing
+prices:
+  gemini-4-hydrogen:     {input: 1.50, output: 7.50, cached_input: 0.075}
+  gemini-3.5-flash-lite: {input: 0.30, output: 2.50, cached_input: 0.03}
+  gemini-3.5-transcribe: {per_minute: 0.005}
+
+queue:
+  batch_size: 20
+  concurrency: 4
+  max_attempts: 3
+  backoff_minutes: [5, 30]
+  stale_minutes: 30
+  video_wait_minutes: 120     # how long to wait for videos the door is still downloading
+  item_timeout_sec: 900
+  provider_error_streak: 3    # consecutive provider-level failures that stop a batch
+
+budget:
+  max_cost_usd_per_run: 0.25  # estimated USD per batch
+  max_cost_usd_per_day: 0.0   # daily cost limit temporarily disabled
+  reprocess_confirm_usd: 1.0  # reprocess asks for --yes above this estimated cost
+
+analysis:
+  mode: minimal               # minimal | full, for run-once and daemon
+  mode_by_gate:               # per door; a TV spot has no post text, so minimal would check nothing
+    tv: full
+  minimal_min_severity: high  # high | medium; minimum severity for Gemini review
+  minimal_legal_stage: legal_minimal
+  quota_retry_minutes: 60     # delay before retrying Gemini after a daily quota error
+
+gating:
+  min_ad_confidence: 0.5      # legal check runs for ads at or above this confidence ...
+                              # ... or when an ad marker / strong rule signal is found
+
+triage:
+  enabled: true               # skip / cheap / full before any paid call (see yadro/triage.py)
+  control_pct: 5              # share of skipped items that still run in full, to measure triage errors
+
+policy:
+  # Channel tiers come from the door (sources.tier / channels.yaml `tier:`): high = everything is analysed,
+  # control = this share (sha256(item_id) % 100 < pct) plus posts with a strong triage signal, off = only posts
+  # with an ad marker. Excluded posts get analysis_status skipped_by_policy (reversible: reprocess --channel).
+  control_sample_pct: 10
+  enforce_on_claim: true      # the queue applies the policy to new items as it claims them
+
+funnel:
+  probe_limit: 30             # t.me pages fetched per `funnel probe` run
+  probe_interval_sec: 3       # pause between requests
+  probe_cache_days: 7         # a node probed more recently is not fetched again (unless --force)
+  risk_window_days: 30        # suggest-channels: share of high+medium analyses over this window
+
+verify:
+  fuzzy_threshold: 90
+  min_fuzzy_len: 12
+  min_part_len: 3
+
+scoring:
+  weights: {high: 3, medium: 2, low: 1, info: 0}
+  thresholds: {high: 2.1, medium: 1.2, low: 0.5}
+
+image:
+  max_px: 1568
+
+video:
+  max_frames: 5
+  scene_threshold: 0.3
+  min_gap_sec: 1.5
+  frame_max_px: 768
+  ffmpeg_timeout_sec: 180
+
+log_level: INFO

@@ -1,0 +1,124 @@
+# Moliyaviy xizmatlar. Draft rules written from knowledge/sources (lex.uz); to be reviewed by a lawyer.
+# Signals: regexes over the canonical text form (lowercase Latin, no apostrophes) — see GAMBLING.yaml.
+category:
+  code: FINANCE
+  title: "Moliyaviy xizmatlar"
+  description_for_model: >-
+    Credit, loans, microloans, installment plans (nasiya, bo'lib to'lash), mortgages, car loans, bank cards,
+    deposits, investments, securities, crypto or trading offers, insurance and other financial services.
+
+rules:
+  - id: FINANCE_01
+    title: "Moliyaviy xizmat reklamasida shartnomaning muhim shartlari ochib berilmagan"
+    source_refs: [reklama_qonuni/modda_043, reklama_qonuni/modda_016]
+    question: >-
+      Material moliyaviy xizmatni (kredit, nasiya yoki bo'lib to'lash, mikroqarz, ipoteka, avtokredit, karta
+      limiti) taklif qiladimi, va agar shunday bo'lsa, unda shartnomaning muhim shartlari — foiz stavkasi
+      (yoki ustama/komissiya), muddat, to'liq narx yoki jami to'lov, boshlang'ich to'lov — ochib berilganmi?
+      Yoki shartlar o'qib bo'lmaydigan qilib yashirilganmi?
+    severity: medium
+    signals:
+      - '\b(kredit|qarz|mikroqarz|mikrozaym|zaym|ipoteka|avtokredit|overdraft)\w*'
+      - '\bnasiya\w*'
+      - '\brassrochk\w*'
+      - '\bbolib tola\w*'
+      - '\bmuddatli tolov\w*'
+      - '\b0 ?% ?(ga|li|lik|foiz|ustama|stavka|komissiya)?\b'
+      - '\b(foizsiz|ustamasiz|komissiyasiz|bez pereplat\w*|bez protsent\w*|bez komissii)\b'
+    always_check_in: [FINANCE]
+    notes_for_model: >-
+      Article 43 requires financial-services advertising to disclose the essential terms of the contract.
+      Claims such as "0%", "foizsiz", "ustamasiz", "bo'lib to'lash", "oyiga atigi 99 000 so'm" without the
+      term, the total price or the cost of credit are a typical signal. A store advertising goods "nasiyaga"
+      through an installment provider is advertising a financial service too. If the key terms are stated in
+      the material, put the rule into no_violation_rules. A mere link to the terms does not disclose them;
+      lower your confidence in that case.
+    signal_tests:
+      positive:
+        - "Smartfonlar 0% ga nasiya, 12 oyga!"
+        - "Кредит без переплат за 15 минут"
+        - "Bo'lib to'lash imkoniyati — ustamasiz"
+      negative:
+        - "Bugun ob-havo bulutli bo'ladi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: FINANCE_02
+    title: "Daromad kafolati yoki kutilayotgan daromad miqdori e'lon qilingan"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material qimmatli qog'ozlar yoki aholi mablag'larini jalb etish bilan bog'liq xizmatni (investitsiya,
+      ulush, kripto, treyding, mablag'ni boshqarish va h.k.) reklama qilib, daromad yoki dividendni kafolatlaydimi
+      yoki kutilayotgan daromad miqdori / istiqboldagi foyda haqida ma'lumot beradimi?
+    severity: high
+    signals:
+      - '\b(kafolatlangan|kafolatli|garantirovann\w*) (daromad|doxod|foyda|pribil\w*)'
+      - '\bdaromad\w* kafolat\w*'
+      - '\bpassiv (daromad|doxod)\w*'
+      - '\b(oyiga|haftasiga|kuniga|yiliga|v mesyats|v den) \d+ ?%'
+      - '\b(investitsiya|investits\w*|invest\w*|dividend\w*|kripto\w*|treyding\w*|trading|forex|p2p|staking)\b'
+    strong_signals:
+      - '\b(kafolatlangan|garantirovann\w*) (daromad|doxod|foyda|pribil\w*)'
+    always_check_in: [FINANCE]
+    notes_for_model: >-
+      Article 42 forbids, in advertising of services that attract money from the public (except bank deposits),
+      guaranteeing income or dividends and announcing expected income or future profit. Bank deposit interest
+      rates are excepted from this prohibition. Promises like "oyiga 30% daromad", "kafolatlangan foyda",
+      "passiv daromad" for investment, crypto or trading schemes are the core case.
+    signal_tests:
+      positive:
+        - "Kriptoga investitsiya qiling — oyiga 30% daromad kafolatlangan!"
+        - "Гарантированный доход 5% в день"
+      negative:
+        - "Bugungi kurs: 1 dollar 12 800 so'm"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: FINANCE_03
+    title: "Mablag' jalb etish xizmatida sarmoya yo'qotilishi haqida ogohlantirish yo'q"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material bank omonatidan boshqa mablag' jalb etish yoki qimmatli qog'ozlar xizmatini (investitsiya,
+      fond, kripto, treyding, ulushli loyiha) reklama qiladimi, va unda bu xizmatdan foydalanish sarmoyaning
+      yo'qotilishiga olib kelishi mumkinligi haqida ogohlantirish bormi?
+    severity: medium
+    signals:
+      - '\b(investitsiya|investits\w*|invest\w*|aksiya(lar)?ga|obligatsiya\w*|qimmatli qogoz\w*|fond\w*|kripto\w*|treyding\w*|trading|forex|staking)\b'
+    always_check_in: []
+    notes_for_model: >-
+      Article 42 (last part) requires such advertising to contain a warning that using the service may lead
+      to a loss of the investment. Bank deposits are excepted. A discount campaign called "aksiya" in a shop
+      is not about shares; ignore it.
+    signal_tests:
+      positive:
+        - "Investitsiya fondimizga qo'shiling"
+        - "Обучаем трейдингу, вход в крипту"
+      negative:
+        - "Do'konimizda yangi chegirmalar"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: FINANCE_04
+    title: "Moliyaviy xizmat reklamasi ishonchni suiiste'mol qiladi yoki tajribasizlikdan foydalanadi"
+    source_refs: [reklama_qonuni/modda_043, reklama_qonuni/modda_016]
+    question: >-
+      Moliyaviy xizmat reklamasi foydalanuvchining ishonchini suiiste'mol qiladimi yoki tajribasi va bilimi
+      yetishmasligidan foydalanishga qaratilganmi (masalan "hujjatsiz", "rad javobisiz", "100% tasdiqlanadi",
+      "kredit tarixi ahamiyatsiz", "5 daqiqada pul" kabi va'dalar), yoki xizmatga aloqasi bo'lmagan axborotni
+      o'z ichiga oladimi?
+    severity: medium
+    signals:
+      - '\b(spravkasiz|hujjatsiz|kafilsiz|garovsiz|bez spravok|bez zaloga|bez poruchitel\w*)\b'
+      - '\b(rad javobisiz|bez otkaz\w*|100 ?% (tasdiq|odobren)\w*)'
+      - '\bkredit tarixi\w* (muhim emas|ahamiyatsiz|shart emas)'
+      - '\b(s )?plox\w* kreditn\w* istori\w*'
+      - '\b\d+ (daqiqada|minut\w*)\b.{0,30}\b(pul|kredit|qarz|zaym|dengi)'
+    always_check_in: []
+    notes_for_model: >-
+      Article 43 requires that financial-services advertising does not abuse the consumer's trust and does
+      not exploit lack of experience or knowledge. Promises of approval regardless of documents, guarantors
+      or credit history, and pressure such as "faqat bugun" around a loan, are the typical cases.
+    signal_tests:
+      positive:
+        - "Kredit spravkasiz va kafilsiz, 15 daqiqada pul kartangizda!"
+        - "Займ без отказа, даже с плохой кредитной историей"
+      negative:
+        - "Bank yangi filial ochdi"
+    fine_ref: reklama_qonuni/modda_047

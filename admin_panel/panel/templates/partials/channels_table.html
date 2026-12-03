@@ -1,0 +1,65 @@
+{% from "partials/avatar.html" import avatar %}
+<div id="channels-table" hx-get="/channels/table{{ query(params) }}" hx-trigger="channels-changed from:body" hx-swap="outerHTML">
+  {% if not data.core.available %}<p class="notice">{{ data.core.message }}</p>{% endif %}
+  <div class="results-bar"><strong>{{ data.channels|length }} ta kanal</strong><span class="muted">{{ day.strftime('%d.%m.%Y') ~ ' · Toshkent vaqti' if day else 'Bugun · Toshkent vaqti' if period == 'today' else 'Jami' }}</span></div>
+  <ul class="channel-list">
+    {% for ch in data.channels %}
+    {% set stats = counts.get(ch.id, {}) %}
+    {% set name = ch.title or ch.username %}
+    {% set feed_url = "/feed" ~ query({}, channel=ch.username) %}
+    <li class="surface channel-row">
+      <div class="channel-row-main">
+        <a class="channel-identity" href="{{ feed_url }}">
+          {{ avatar(name, ch.avatar_url) }}
+          <span class="channel-name"><strong>{{ name }}</strong><span class="muted">@{{ ch.username }}</span></span>
+        </a>
+        <div class="channel-results">
+          <a href="/feed{{ query({}, channel=ch.username, only_ads=1, view='analysed', period=period, day=day) }}">
+            <strong>{{ stats.get('ads', 0)|num if data.core.available else '—' }}</strong><span>Reklama</span>
+          </a>
+          <a href="/findings{{ query({}, channel=ch.username, tab='confirmed', period=period, day=day) }}" class="channel-confirmed">
+            <strong>{{ stats.get('confirmed', 0)|num if can_confirm else '—' }}</strong><span>Tasdiqlangan signal</span>
+          </a>
+          {% if stats.get('review') %}
+          <a class="channel-review" href="/findings{{ query({}, channel=ch.username, tab='review', period=period, day=day) }}">
+            <strong>{{ stats.review|num }}</strong><span>Tekshiruv kerak</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <details class="channel-options">
+        <summary>Tafsilotlar <span class="muted">{{ 'Faol' if ch.is_active else 'Nofaol' }}</span></summary>
+        <div class="channel-meta">
+          {% if ch.category %}<span>Toifa · {{ ch.category }}</span>{% endif %}
+          <span>Yig'ish · {{ ch.status|label('source_status') }}</span>
+          <span>Obunachilar · {{ ch.subscribers|num }}</span>
+          <span>Oxirgi yig'ish · {{ ch.last_fetched_at|tk }}</span>
+          {% if ch.last_error %}<span class="warn-text">{{ ch.last_error }}</span>{% endif %}
+          <a href="{{ feed_url }}">{{ ch.total_posts|num }} ta post</a>
+          <a href="{{ ch.telegram_url }}" target="_blank" rel="noopener noreferrer">Telegram'da ochish ↗</a>
+          {% if ch.scope %}<span>{{ ch.scope|label('scope') }}</span>{% endif %}
+        </div>
+        {% if not settings.read_only %}
+        <div class="channel-actions">
+          {% if ch.tier is not none %}
+          <label>Daraja<select aria-label="@{{ ch.username }} darajasi" name="tier"
+                  hx-post="/actions/channels/{{ ch.username }}/tier" hx-include="#operator" hx-target="#action-msg"
+                  hx-trigger="change" hx-confirm="Kanal darajasi o'zgartirilsinmi?">
+            {% for t, name in [('high', "To'liq kuzatuv"), ('control', "Nazorat namunasi"), ('off', "Yig'ish o'chiq")] %}
+            <option value="{{ t }}" {{ 'selected' if ch.tier == t else '' }}>{{ name }}</option>
+            {% endfor %}
+          </select></label>
+          {% endif %}
+          <button class="outline secondary" type="button" hx-post="/actions/channels/{{ ch.username }}/active"
+                  hx-vals='{"active": "{{ '0' if ch.is_active else '1' }}"}' hx-include="#operator"
+                  hx-target="#action-msg" hx-confirm="Kanalning faolligi o'zgartirilsinmi?">
+            {{ "Faolsizlantirish" if ch.is_active else "Faollashtirish" }}
+          </button>
+        </div>
+        {% elif ch.tier is not none %}<p class="muted">{{ ch.tier|label('tier') }}</p>{% endif %}
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if not data.channels %}<p class="surface feed-empty">Bu filtrlar bo'yicha kanal topilmadi.</p>{% endif %}
+</div>

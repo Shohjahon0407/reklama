@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Signallar{% endblock %}
+{% block content %}
+{% set f = filters %}
+<div class="page-heading">
+  <h1>Buzilish signallari</h1>
+</div>
+{% if not core.available %}
+<p class="notice">{{ core.message }}</p>
+{% else %}
+<form class="filter-panel surface" method="get" action="/violations" aria-label="Signallarni filtrlash">
+  <div class="filter-grid">
+    <label>Kanal<select name="channel"><option value="">Barcha kanallar</option>
+      {% for u in channels %}<option value="{{ u }}" {{ 'selected' if f.channel == u else '' }}>@{{ u }}</option>{% endfor %}</select></label>
+    <label>Toifa<select name="category"><option value="">Barcha toifalar</option>
+      {% for x in options.get('categories', []) %}<option value="{{ x }}" {{ 'selected' if f.category == x else '' }}>{{ x }}</option>{% endfor %}</select></label>
+    <label>Signal darajasi<select name="severity"><option value="">Barcha darajalar</option>
+      {% for x in ['high', 'medium', 'low', 'info'] %}<option value="{{ x }}" {{ 'selected' if f.severity == x else '' }}>{{ x|label('severity') }}</option>{% endfor %}</select></label>
+    <label>Signal holati<select name="confirmed"><option value="">Barcha holatlar</option>
+      <option value="yes" {{ 'selected' if f.confirmed == 'yes' else '' }}>Tasdiqlangan</option>
+      <option value="no" {{ 'selected' if f.confirmed == 'no' else '' }}>Tasdiqlanmagan</option>
+      <option value="unset" {{ 'selected' if f.confirmed == 'unset' else '' }}>{{ PRE_V3 }}</option></select></label>
+  </div>
+  <details class="filter-more"{% if f.rule or f.verified or f.date_from or f.date_to or f.needs_review or f.all_scopes %} open{% endif %}>
+    <summary>Qo'shimcha filtrlar</summary>
+    <div class="filter-grid">
+      <label>Qoida<select name="rule"><option value="">Barcha qoidalar</option>
+        {% for x in options.get('rules', []) %}<option value="{{ x }}" {{ 'selected' if f.rule == x else '' }}>{{ x }}</option>{% endfor %}</select></label>
+      <label>Iqtibos holati<select name="verified"><option value="">Barcha holatlar</option>
+        <option value="yes" {{ 'selected' if f.verified == 'yes' else '' }}>Tasdiqlangan</option>
+        <option value="no" {{ 'selected' if f.verified == 'no' else '' }}>Tasdiqlanmagan</option></select></label>
+      <label>Post sanasi (dan)<input type="date" name="date_from" value="{{ f.date_from or '' }}"></label>
+      <label>Post sanasi (gacha)<input type="date" name="date_to" value="{{ f.date_to or '' }}"></label>
+    </div>
+    <div class="field-checks">
+      <label><input type="checkbox" name="needs_review" value="1" {{ 'checked' if f.needs_review else '' }}>Inspektor tekshiruvi kerak</label>
+      <label><input type="checkbox" name="all_scopes" value="1" {{ 'checked' if f.all_scopes else '' }}>Doiradan tashqarilar ham</label>
+    </div>
+  </details>
+  <div class="filter-actions">
+    <button type="submit">Ko'rsatish</button>
+    <a href="/violations">Filtrlarni tozalash</a>
+  </div>
+</form>
+{% if not f.all_scopes and scope_filtering %}<p class="muted scope-note">Natijalar va qoida statistikasi kuzatuv doirasidagi tahlillarni qamrab oladi.</p>{% endif %}
+<div class="results-bar">
+  <div><strong>{{ data.total|num }} ta signal</strong> <span class="muted">· {{ data.page }}/{{ data.pages }}-sahifa</span></div>
+</div>
+<div class="scroll table-surface" tabindex="0" role="region" aria-label="Signallar jadvali">
+<table class="compact data-table signal-table">
+  <thead><tr><th scope="col">Post</th><th scope="col">Qoida / toifa</th><th scope="col">Daraja / ishonch</th><th scope="col">Signal holati</th><th scope="col">Iqtibos</th></tr></thead>
+  <tbody>
+  {% for v in data.rows %}
+  <tr>
+    <td>
+      <a class="row-title" href="/items/{{ v.item_id }}#v-{{ v.id }}">{{ v.external_ref or v.item_id[:8] }}</a>
+      {% if v.channel %}<a class="row-meta" href="/violations{{ query(params, channel=v.channel, page=None) }}">@{{ v.channel }}</a>{% endif %}
+      <span class="row-meta muted">{{ v.posted_at|tk }}</span>
+      {% if v.scope == 'out_of_scope' %}<span class="badge warn">doiradan tashqari</span>{% endif %}
+    </td>
+    <td><strong title="{{ v.rule_title or '' }}">{{ v.rule_id }}</strong>
+      <span class="row-meta">{{ v.rule_title or '—' }}</span>
+      <span class="row-meta muted">{{ v.category }}</span>
+    </td>
+    <td><span class="badge {{ v.severity }}">{{ v.severity|label('severity') }}</span>
+      <span class="row-meta muted">Ishonch {{ '%.2f'|format(v.confidence) }}</span>
+    </td>
+    <td>
+      {% if v.confirmed %}<span class="badge ok">signal tasdiqlangan</span>
+      {% elif v.needs_review %}<span class="badge warn">tekshirish kerak</span>
+      {% elif v.confirmed is none and v.needs_review is none %}<span class="badge">{{ PRE_V3 }}</span>
+      {% else %}<span class="badge warn">signal tasdiqlanmagan</span>{% endif %}
+      {% if not v.source_verified %}<span class="row-meta muted">Manba tasdiqlanmagan</span>{% endif %}
+    </td>
+    <td>
+      {% if v.quote_head %}<a class="preview" href="/items/{{ v.item_id }}#v-{{ v.id }}">{{ v.quote_head }}</a>{% endif %}
+      <div class="row-badges">
+        {% if v.verified_evidence %}<span class="badge ok">iqtibos tasdiqlangan</span>{% else %}<span class="badge warn">iqtibos topilmadi</span>{% endif %}
+      </div>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td class="empty-state" colspan="5">Bu filtrlar bo'yicha signal yo'q.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if data.pages > 1 %}
+<nav class="pager" aria-label="Signallar sahifalari">
+  {% if data.page > 1 %}<a href="/violations{{ query(params, page=data.page - 1) }}">← Oldingi</a>{% endif %}
+  <span>{{ data.page }}/{{ data.pages }}-sahifa</span>
+  {% if data.page < data.pages %}<a href="/violations{{ query(params, page=data.page + 1) }}">Keyingi →</a>{% endif %}
+</nav>
+{% endif %}
+
+<details id="rule-stats" class="disclosure surface rule-stats">
+  <summary>Qoidalar bo'yicha statistika</summary>
+  <p class="muted">Iqtibosi topilmagan signallar ulushi qaysi qoidalar bo'yicha tahlil natijalarini qayta tekshirish kerakligini ko'rsatadi.</p>
+  {% if data.stats %}
+  <div class="scroll" tabindex="0" role="region" aria-label="Qoidalar statistikasi jadvali">
+    <table class="compact data-table">
+      <thead><tr><th scope="col">Qoida</th><th scope="col">Nomi</th><th scope="col" class="num">Signallar</th><th scope="col" class="num">Iqtibos tasdiqlanmagan</th><th scope="col" class="num">Ulushi</th><th scope="col" class="num">Tasdiqlangan</th></tr></thead>
+      <tbody>
+      {% for st in data.stats %}
+      {% set scope_flag = 1 if f.all_scopes else none %}
+      <tr><td><a href="/violations{{ query({}, rule=st.rule_id, all_scopes=scope_flag) }}">{{ st.rule_id }}</a></td><td>{{ st.rule_title or '—' }}</td>
+        <td class="num">{{ st.total|num }}</td>
+        <td class="num">{% if st.unverified %}<a href="/violations{{ query({}, rule=st.rule_id, verified='no', all_scopes=scope_flag) }}">{{ st.unverified|num }}</a>{% else %}0{% endif %}</td>
+        <td class="num {{ 'warn-text' if st.unverified_share >= 0.3 else '' }}">{{ st.unverified_share|pct }}</td>
+        <td class="num">{% if st.confirmed %}<a href="/violations{{ query({}, rule=st.rule_id, confirmed='yes', all_scopes=scope_flag) }}">{{ st.confirmed|num }}</a>{% else %}0{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">Hali signal yo'q.</p>{% endif %}
+</details>
+{% endif %}
+{% endblock %}

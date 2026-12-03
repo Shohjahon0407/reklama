@@ -1,0 +1,6 @@
+<div class="action-msg {{ 'ok' if result.ok else 'err' }}" role="status">
+  {{ result.message }}
+  {% if result.ok and result.action == 'add_channel' %}
+  <a href="{{ request.url_for('feed').path }}{{ query({}, channel=result.data.username) }}">Kanal postlari</a>
+  {% endif %}
+</div>

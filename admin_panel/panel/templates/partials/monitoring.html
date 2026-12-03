@@ -1,0 +1,74 @@
+{% set s = status %}
+{% set scan = s.scan %}
+{% from "partials/yadro_state.html" import gemini_wait, yadro_state %}
+<div id="monitoring" {% if not settings.read_only %}hx-get="/partials/monitoring{% if requested_day %}?day={{ requested_day }}{% endif %}"
+     hx-trigger="every 3s, scan-requested from:body" hx-swap="outerHTML"{% endif %}>
+  <div class="section-heading monitoring-period">
+    <h2>{{ 'Bugungi natijalar' if day == today else day.strftime('%d.%m.%Y') ~ ' natijalari' }}</h2>
+    <span class="muted">{{ s.generated_at|tk }} · Toshkent vaqti</span>
+  </div>
+  <section class="metric-grid monitoring-metrics" aria-label="Kunlik ko'rsatkichlar">
+    <a class="metric-card overview-metric" href="/channels?result=ads&amp;day={{ day }}">
+      <span class="metric-label">Reklama topilgan kanallar</span>
+      <strong class="metric-value">{{ ads|num }}</strong>
+      <span class="muted">Kanallarni ko'rish <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="metric-card overview-metric risk-metric" href="/channels?result=confirmed&amp;day={{ day }}">
+      <span class="metric-label">Tasdiqlangan signalli kanallar</span>
+      <strong class="metric-value">{{ confirmed|num }}</strong>
+      <span class="muted">Kanallarni ko'rish <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="metric-card overview-metric" href="/feed?day={{ day }}">
+      <span class="metric-label">Yangi postlar</span>
+      <strong class="metric-value">{{ posts|num }}</strong>
+      <span class="muted">Manbalarni ko'rish <span aria-hidden="true">→</span></span>
+    </a>
+  </section>
+  {% if not s.core.available %}<p class="notice">{{ s.core.message }}</p>{% endif %}
+
+  <div class="monitoring-grid">
+    <section class="surface operation-card" aria-labelledby="scan-heading">
+      <div class="section-heading">
+        <h2 id="scan-heading">Telegram skani</h2>
+        {% if scan %}
+        <span class="badge {{ 'ok' if scan.status == 'done' else ('warn' if scan.status in ('queued', 'partial') else ('err' if scan.status in ('failed', 'interrupted') else 'ad')) }}">
+          {{ {'queued': 'Navbatda', 'running': 'Skan davom etmoqda', 'done': 'Yakunlandi', 'partial': 'Qisman yakunlandi',
+              'failed': 'Skan xatosi', 'interrupted': 'Skan uzildi'}.get(scan.status, scan.status) }}
+        </span>
+        {% endif %}
+      </div>
+      {% if s.manual_scan_queued and scan and scan.status == 'running' %}
+      <p class="muted">Qo'lda so'ralgan skan joriy tekshiruvdan keyin boshlanadi.</p>
+      {% endif %}
+      <div class="operation-numbers">
+        <div><strong>{{ (scan.active_posts if scan else 0)|num if s.scan_available and not settings.read_only else '—' }}</strong><span>Yuklanayotgan postlar</span></div>
+        <div><strong>{{ scan.new_posts|num if scan else '—' }}</strong><span>Shu skanda saqlandi</span></div>
+      </div>
+      {% if scan %}
+        {% if scan.total_channels %}
+        <progress value="{{ scan.checked_channels }}" max="{{ scan.total_channels }}" aria-label="Tekshirilgan kanallar"></progress>
+        <p class="muted">{{ scan.checked_channels }}/{{ scan.total_channels }} kanal{% if scan.channel %} · @{{ scan.channel }}{% endif %}{% if scan.failed_channels %} · {{ scan.failed_channels }} ta xato{% endif %}</p>
+        {% elif scan.status == 'done' %}<p class="muted">Skan uchun faol kanal yo'q.</p>
+        {% endif %}
+        {% if scan.status == 'running' and scan.total_channels and scan.checked_channels == scan.total_channels %}
+        <p class="muted">Media yakunlanmoqda.</p>
+        {% endif %}
+        {% if scan.finished_at %}<p class="muted">Yakunlandi {{ scan.finished_at|tk }}</p>{% endif %}
+      {% elif settings.read_only %}<p class="muted">DEMO nusxasida jonli skan mavjud emas.</p>
+      {% elif not s.scan_available %}<p class="muted">Skan uchun parser bazasini yangilang.</p>
+      {% else %}<p class="muted">Hozircha skan boshlanmagan.</p>{% endif %}
+    </section>
+    <section class="surface operation-card" aria-labelledby="engine-heading">
+      <div class="section-heading"><h2 id="engine-heading">Yadro</h2>{{ yadro_state(s, settings.read_only) }}</div>
+      <div class="operation-numbers">
+        <div><strong>{{ s.counters.queue.get('pending', 0)|num }}</strong><span>Tahlil navbatida</span></div>
+        <div><strong>{{ s.analysing_now|num if not settings.read_only else '—' }}</strong><span>Tahlil qilinmoqda</span></div>
+      </div>
+      {% if not settings.read_only and s.yadro.lock_checked and not s.yadro.pid and s.counters.queue.get('pending') %}
+      <p class="muted">Postlar Yadro ishga tushganda tahlil qilinadi.</p>
+      {% endif %}
+      {{ gemini_wait(s, settings.read_only) }}
+      <a class="page-link" href="/yadro">Yadro analitikasi <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+</div>

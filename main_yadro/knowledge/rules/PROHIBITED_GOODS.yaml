@@ -1,0 +1,205 @@
+# Taqiqlangan va cheklangan tovarlar. Draft rules written from knowledge/sources (lex.uz).
+category:
+  code: PROHIBITED_GOODS
+  title: "Taqiqlangan va cheklangan tovarlar"
+  description_for_model: >-
+    Alcohol of any strength (vodka, cognac, whisky ...), beer and wine, tobacco, cigarettes, electronic
+    cigarettes, vapes, heated tobacco, nicotine products, hookah; also goods named or styled after them.
+    Energy drinks (energetik ichimlik: Flash, Red Bull, Adrenaline, Gorilla, Burn ...) and breast-milk
+    substitutes (infant formula, "bolalar aralashmasi").
+    Biologically active food supplements (BAD, БАД, "biologik faol qo'shimcha"), herbal or mushroom extracts
+    and capsules (ganoderma, cordyceps), dietary and food supplements, especially when sold with treatment
+    or health claims.
+
+rules:
+  - id: PROHIBITED_GOODS_01
+    title: "Alkogol mahsulotlari reklamasi"
+    source_refs: [reklama_qonuni/modda_038]
+    question: >-
+      Material alkogol mahsulotlarini (pivo, tabiiy va ko'piklanadigan vinodan tashqari) reklama qiladimi yoki
+      ularni sotishni rag'batlantiradimi (bepul namunalar, homiylik, brend tushirilgan tovarlar, aksiyalar),
+      yoki boshqa tovar reklamasida alkogol iste'mol qilish jarayonini namoyish etadimi?
+    severity: high
+    signals:
+      - '\b(aroq|vodk\w*|konyak\w*|kanyak\w*|viski|whisk(e)?y|tekila|tequila|liker\w*|brandy|shampan\w*|rom)\b'
+      - '\balkogol(?!siz)\w*'
+      - '\bspirtli ichimlik\w*'
+      - '\b(alkogoln\w*|krepk\w*) napit\w*'
+    notes_for_model: >-
+      Article 38 forbids advertising alcohol of any strength except beer and natural or sparkling wine
+      (article 39). Showing alcohol consumption in an ad for another product is also forbidden. News about
+      alcohol (a ban, a seizure, prices in statistics) is not advertising. Evidence may be visual: a bottle or
+      glass in the image; then quote the closest real text of that part and say the evidence is visual.
+    signal_tests:
+      positive:
+        - "Premium aroq — bayram dasturxoniga"
+        - "Коньяк 5 лет со скидкой"
+        - "Spirtli ichimliklar yetkazib beramiz"
+      negative:
+        - "Alkogolsiz mojito tayyorlash"
+        - "Romashka choyi"
+        - "Kompaniya brendi yangilandi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_02
+    title: "Pivo yoki vino reklamasi talablari buzilgan"
+    source_refs: [reklama_qonuni/modda_039]
+    question: >-
+      Material pivo, tabiiy yoki ko'piklanadigan vinoni reklama qiladimi, va agar shunday bo'lsa, bu reklama
+      ruxsat etilgan joyda (masalan ishlab chiqaruvchi yoki sotuvchining yosh tasnifi ko'rsatilgan rasmiy
+      veb-sahifasi) emasmi, haddan ziyod iste'mol zarari haqida ogohlantirish yo'qmi, inson obrazi, iste'mol
+      jarayoni yoki rag'batlantiruvchi aksiya bormi?
+    severity: medium
+    signals:
+      - '\b(pivo|pivn\w*|beer|lager)\b'
+      - '\b(vino(lar\w*)?|vina|vinos\w*|sharob\w*|wine)\b'
+    notes_for_model: >-
+      Article 39 allows beer and wine advertising only in listed places (hotels, trade and catering halls,
+      tasting places, the producer's or seller's official web pages with an age rating, trains and aircraft,
+      TV and radio 23:00-07:00) and only with a warning about the harm of excessive consumption taking at least
+      10% of the ad, without a human image, consumption scenes or promotional campaigns. A post in a general
+      Telegram channel is not one of the listed places.
+    signal_tests:
+      positive:
+        - "Yangi pivo navi — sinab ko'ring!"
+        - "Вино и закуски со скидкой"
+      negative:
+        - "Vinograd hosili rekord bo'ldi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_03
+    title: "Tamaki, elektron sigaret va nikotin mahsulotlari reklamasi"
+    source_refs: [reklama_qonuni/modda_040]
+    question: >-
+      Material tamaki mahsulotlari yoki tamaki va nikotinni iste'mol qilish moslamalarini (sigaret, elektron
+      sigaret, vape, qizdiriladigan tamaki, nikotinli suyuqlik, kalyan) reklama qiladimi, sotishni
+      rag'batlantiradimi (chegirma, bepul namuna, aksiya, homiylik), yoki boshqa tovar reklamasida chekish
+      jarayonini namoyish etadimi?
+    severity: high
+    signals:
+      - '\b(sigaret\w*|sigar|tamaki\w*|tabak\w*|tabachn\w*)\b'
+      - '\b(vape|vayp\w*|veyp\w*|elektron sigaret\w*|elektronn\w* sigaret\w*|e ?cig\w*|iqos|heets|juul|podsistem\w*|pod sistem\w*)\b'
+      - '\b(kalyan\w*|qalyan\w*|nikotin\w*|snus|nasvoy|nosvoy)\b'
+    notes_for_model: >-
+      Article 40 forbids advertising tobacco products and devices for consuming tobacco and nicotine, discounts
+      and free samples for them, sponsorship under their brands and goods imitating them. Anti-smoking news or
+      a health warning is not advertising.
+    signal_tests:
+      positive:
+        - "Vape shop: yangi suyuqliklar 20% chegirma"
+        - "Электронные сигареты с доставкой"
+        - "Kalyan bar ochildi"
+      negative:
+        - "Toshkentda yangi sport zali ochildi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_04
+    title: "Biologik faol qo'shimcha reklamasida davolovchi xususiyat yoki davolanish holatlari ko'rsatilgan"
+    source_refs: [reklama_qonuni/modda_035]
+    question: >-
+      Material ovqatga qo'shiladigan biologik faol qo'shimcha (BAD) yoki oziq-ovqat qo'shimchasini reklama
+      qiladimi, va agar shunday bo'lsa: uni dori vositasi yoki davolash xossalariga ega deb taassurot
+      uyg'otadimi (kasallikni davolaydi, saraton, bepushtlik, churra, diabetga qarshi va h.k.); uni qo'llab
+      davolangan yoki ahvoli yaxshilangan odamlarning holatlariga yoki ularning minnatdorchiliklariga havola
+      qiladimi; tadqiqotlar yoki davlat ro'yxatiga olinganiga havola qilib dori vositalaridan afzalligi haqida
+      taassurot uyg'otadimi; sog'lom ovqatlanishni rad etishga undaydimi?
+    severity: high
+    signals:
+      - '\b(ganoderm|kordiseps|cordy|reyshi|reishi|spirulin|fitochoy|fitochay|bioqoshimcha|bfq)\w*'
+      - '\bgano (excel|shifo|plus|tea|cafe|kofe|coffee|choy)\b'
+      - '\bbiologik faol\w*|\bbiologicheski aktivn\w*|\b(oziq ovqat|ozuqaviy|parhez) qoshimcha\w*'
+    strong_signals:
+      - '\b(ganoderm|kordiseps|cordy|reyshi|reishi|bioqoshimcha|bfq|biologik faol)\w*.{0,300}\b(davola\w*|shifo\w*|saraton|osma|terapiya|immunoterap\w*|bepusht\w*|churra\w*|lechit\w*|lechen\w*)'
+      - '\b(davola\w*|shifo\w*|saraton|osma|terapiya|immunoterap\w*|bepusht\w*|churra\w*|lechit\w*|lechen\w*).{0,300}\b(ganoderm|kordiseps|cordy|reyshi|reishi|bioqoshimcha|bfq|biologik faol)\w*'
+    always_check_in: [PROHIBITED_GOODS]
+    notes_for_model: >-
+      Article 35 sets requirements for advertising biologically active food supplements and food supplements:
+      no impression that they are medicines or have healing properties, no references to specific cases of
+      people being cured or getting better, no expressions of gratitude from individuals, no encouragement to
+      give up healthy eating, no impression of advantages over medicines through references to research or
+      state registration. Capsules, teas, powders and extracts (ganoderma, cordyceps, spirulina) sold for
+      health are typical supplements; registered medicines are a different regime, so say so if the material
+      clearly advertises a medicine. Texts are often in Uzbek Cyrillic; quote them exactly as written.
+    signal_tests:
+      positive:
+        - "Ganoderma kapsulalari saratonni davolaydi"
+        - "Ганодерма экстракти иммунотерапия учун"
+        - "Бепуштликдан халос бўлдим, раҳмат Ганодерма!"
+      negative:
+        - "Yangi stadion qurilishi boshlandi"
+        - "Shifoxonada yangi bo'lim ochildi, bemorlar davolanmoqda"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_05
+    title: "Biologik faol qo'shimcha reklamasida \"dori vositasi emas\" ogohlantirishi yo'q yoki rag'batlantiruvchi aksiya o'tkazilgan"
+    source_refs: [reklama_qonuni/modda_035]
+    question: >-
+      Material ovqatga qo'shiladigan biologik faol qo'shimcha (BAD) yoki oziq-ovqat qo'shimchasini reklama
+      qiladimi, va agar shunday bo'lsa, unda reklama obyekti dori vositasi emasligi to'g'risidagi
+      ogohlantirish bormi? Shuningdek, bunday qo'shimcha reklamasi bo'yicha rag'batlantiruvchi aksiya
+      (chegirma o'yini, sovg'a, konkurs, "2 ta olsangiz 1 ta bepul") o'tkazilayaptimi?
+    severity: medium
+    signals:
+      - '\b(ganoderm|kordiseps|cordy|reyshi|reishi|spirulin|fitochoy|fitochay|bioqoshimcha|bfq)\w*'
+      - '\bgano (excel|shifo|plus|tea|cafe|kofe|coffee|choy)\b'
+      - '\bbiologik faol\w*|\bbiologicheski aktivn\w*|\b(oziq ovqat|ozuqaviy|parhez) qoshimcha\w*'
+      - '\b(kapsula|kapsul)\w* (\w+ ){0,3}(immunitet|salomatlik|sogliq|organizm)\w*'
+    always_check_in: [PROHIBITED_GOODS]
+    notes_for_model: >-
+      Article 35 requires every advertisement of a biologically active food supplement or food supplement to
+      carry a warning that the advertised object is not a medicine ("dori vositasi emas"), and forbids
+      promotional campaigns (rag'batlantiruvchi aksiyalar) for such advertising. If the warning is present and
+      there is no campaign, put the rule into no_violation_rules.
+    signal_tests:
+      positive:
+        - "Ganoderma choyi — har kuni bir piyola"
+        - "Biologik faol qo'shimcha: 2 ta olsangiz 1 ta sovg'a"
+      negative:
+        - "Bugun shaharda bayram konserti"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_06
+    title: "Energetik ichimlik reklamasi: televideniyeda 7:00-22:00 oralig'ida yoki talab qilingan ogohlantirishsiz"
+    source_refs: [reklama_qonuni/modda_037]
+    question: >-
+      Material energetik ichimlikni reklama qiladimi, va agar shunday bo'lsa: televideniye yoki radio orqali
+      soat 7:00 dan 22:00 gacha efirga chiqqanmi (CONTEXT dagi efir vaqtlariga qarang); haddan ziyod iste'mol
+      zarari haqida ogohlantirish va ichish tavsiya etilmaydigan shaxslar haqida axborot bormi; ichish
+      jarayoni, sport yutuqlari bo'lgan insonlar tasviri yoki ijtimoiy/sport muvaffaqiyati, jismoniy yoki ruhiy
+      holat yaxshilanishi taassuroti bormi; voyaga yetmaganlarga qaratilganmi; rag'batlantiruvchi aksiya bormi?
+    severity: high
+    signals:
+      - '\b(energetik\w*|energy drink|energetic|red ?bull|adrenalin\w* rush|gorilla|flash up|burn|monster energy)\b'
+    always_check_in: [PROHIBITED_GOODS]
+    notes_for_model: >-
+      For gate tv the CONTEXT lists the local broadcast times of every airing. An airing from 07:00 up to
+      22:00 Tashkent time is itself a violation of article 37; quote the time in the evidence ("efir
+      vaqti ...") and set evidence_source to post_meta. Only report this for energy drinks (caffeine/taurine
+      "energetik ichimlik"), not ordinary soft drinks, juices, tea or coffee.
+    signal_tests:
+      positive:
+        - "Red Bull energetik ichimligi"
+        - "Gorilla energetik"
+      negative:
+        - "Limonad va sharbatlar"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: PROHIBITED_GOODS_07
+    title: "Ona sutining o'rnini bosuvchi mahsulot reklamasi"
+    source_refs: [reklama_qonuni/modda_036]
+    question: >-
+      Material ona sutining o'rnini bosuvchi mahsulotni (chaqaloqlar uchun sut aralashmasi, formula)
+      reklama qiladimi?
+    severity: high
+    signals:
+      - '\b(bolalar (sut )?aralashma\w*|chaqaloq\w* (uchun )?(sut )?aralashma\w*|detsk\w* smes\w*|infant formula)\b'
+    always_check_in: [PROHIBITED_GOODS]
+    notes_for_model: >-
+      Article 36 bans advertising breast-milk substitutes outright. Baby food purees or cereals for older
+      children are not breast-milk substitutes unless presented as replacing breast milk.
+    signal_tests:
+      positive:
+        - "Chaqaloqlar uchun sut aralashmasi"
+      negative:
+        - "Bolalar bog'chasi ochildi"
+    fine_ref: reklama_qonuni/modda_047

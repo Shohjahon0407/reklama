@@ -1,0 +1,36 @@
+name: payment_system_operators
+title: To'lov tizimlari operatorlarining reyestri
+source_url: https://cbu.uz/upload/medialibrary/868/5qenh64xq6yxan8ql29tjbi29vfs6rjw/To_lov_tizimlari_operatorlarining_Reyestri.xlsx
+source_page: https://cbu.uz/uz/payment-systems/registers/operators-of-payment-systems/
+fetched_at: '2026-12-02T05:15:47+00:00'
+row_count: 3
+sha256: d3a8d699dce14ae8316508f76a1abe3c26db541f100a4eeabca5e2e4aa669054
+raw_sha256: eeeaabb58f4cf62858c7aa813f449eb0a3680a2844cae62c9b6c0fb4d6307e25
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 'XLSX holati: 2025-10-30'
+publisher: cbu.uz (Markaziy bank)
+services:
+- payment
+as_of: '2025-10-30'
+raw_files:
+- url: https://cbu.uz/uz/
+  final_url: https://cbu.uz/uz/
+  file: registry_cache/payment_system_operators/20261202T051547Z.html
+  sha256: ac7c735cc09ceca68462c2f404ccaf6e0c8c3c97a57a1d351c9107688d09b52f
+  bytes: 427315
+  fetched_at: '2026-12-02T05:14:01+00:00'
+- url: https://cbu.uz/uz/payment-systems/registers/operators-of-payment-systems/
+  final_url: https://cbu.uz/uz/payment-systems/registers/operators-of-payment-systems/
+  file: registry_cache/payment_system_operators/20261202T051547Z.2.html
+  sha256: 1fc91025c5805b9c7c94be6ca78e8e90a785366c3095f651fa9cd0e34fdd0ced
+  bytes: 190352
+  fetched_at: '2026-12-02T05:15:46+00:00'
+- url: https://cbu.uz/upload/medialibrary/868/5qenh64xq6yxan8ql29tjbi29vfs6rjw/To_lov_tizimlari_operatorlarining_Reyestri.xlsx
+  final_url: https://cbu.uz/upload/medialibrary/868/5qenh64xq6yxan8ql29tjbi29vfs6rjw/To_lov_tizimlari_operatorlarining_Reyestri.xlsx
+  file: registry_cache/payment_system_operators/20261202T051547Z.3.xlsx
+  sha256: dadfaf1d02418069fe44252de919564ac049ea8b2477f9aa24cee90ddecfe499
+  bytes: 10894
+  fetched_at: '2026-12-02T05:15:47+00:00'

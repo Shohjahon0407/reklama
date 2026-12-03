@@ -1,0 +1,33 @@
+{% from "partials/yadro_state.html" import yadro_state %}
+{% set s = status %}
+<div id="yadro-live" {% if not settings.read_only %}hx-get="/partials/yadro" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  <section class="surface operation-card">
+    <div class="section-heading"><h2>Jonli tahlil</h2>{{ yadro_state(s, settings.read_only) }}</div>
+    <div class="operation-numbers engine-numbers">
+      <div><strong>{{ s.counters.queue.get('pending', 0)|num }}</strong><span>Navbatda</span></div>
+      <div><strong>{{ s.analysing_now|num if not settings.read_only else '—' }}</strong><span>Tahlil qilinmoqda</span></div>
+      <div><strong>{{ confirmed_ads|num }}</strong><span>Tasdiqlangan signalli reklamalar · jami</span></div>
+    </div>
+    <p class="muted">Oxirgi tahlil {{ s.yadro.last_activity_at|tk }}</p>
+  </section>
+  <section class="surface weekly-card">
+    <div class="section-heading"><h2>So'nggi 7 kun</h2><span class="muted">Toshkent vaqti</span></div>
+    {% if days %}
+    {% set peak = [1, days|map(attribute='ads')|max]|max %}
+    <div class="chart-legend"><span class="legend-ads">Aniqlangan reklama</span><span class="legend-confirmed">Tasdiqlangan signalli reklama</span></div>
+    <ul class="weekly-chart" aria-label="So'nggi 7 kunlik tahlil natijalari">
+      {% for day in days %}
+      <li>
+        <span class="chart-values"><strong>{{ day.ads|num }}</strong> / {{ day.confirmed|num }}</span>
+        <div class="chart-track" aria-hidden="true">
+          <div class="chart-bar" style="--bar-size: {{ 100 * day.ads / peak }}%">
+            <div class="chart-confirmed" style="--bar-size: {{ 100 * (day.confirmed or 0) / (day.ads or 1) }}%"></div>
+          </div>
+        </div>
+        <span class="muted">{{ day.day }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">{{ s.core.message or "Tahlil ma'lumotlari hali mavjud emas." }}</p>{% endif %}
+  </section>
+</div>

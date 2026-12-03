@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Kanallar{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>Kanallar</h1></div>
+{% if not settings.read_only %}
+<details id="channel-add" class="surface disclosure channel-add">
+  <summary>Kanal qo'shish</summary>
+  <form hx-post="/actions/channels" hx-target="#action-msg" hx-include="#operator"
+        hx-indicator="#add-wait" hx-disabled-elt="find button[type=submit]">
+    <div class="add-controls">
+      <label>Telegram kanali<input name="username" placeholder="@kanal yoki t.me/kanal" required></label>
+      <button type="submit">Qo'shish</button>
+    </div>
+    <details class="filter-more">
+      <summary>Toifa va daraja</summary>
+      <div class="filter-grid channel-filter-grid">
+        <label>Toifa<input name="category" list="categories" placeholder="Ixtiyoriy"></label>
+        <label>Daraja<select name="tier" required>
+          <option value="high" selected>To'liq kuzatuv</option>
+          <option value="control">Nazorat namunasi</option>
+        </select></label>
+      </div>
+    </details>
+    <datalist id="categories">{% for cat in categories %}<option value="{{ cat }}">{% endfor %}</datalist>
+    <span id="add-wait" class="htmx-indicator muted">Telegram'da tekshirilmoqda…</span>
+  </form>
+</details>
+{% endif %}
+<div id="action-msg" role="status"></div>
+<form class="surface channel-search" method="get" action="/channels" aria-label="Kanallarni filtrlash">
+  {% if day %}<input type="hidden" name="day" value="{{ day }}">{% endif %}
+  <div class="filter-grid channel-filter-grid">
+    <label>Qidiruv<input type="search" name="q" value="{{ q }}" placeholder="Kanal nomi yoki @username"></label>
+    <label>Holat<select name="state">
+      {% for key, name in [('all', 'Barcha holatlar'), ('active', 'Faol'), ('inactive', 'Nofaol')] %}
+      <option value="{{ key }}"{% if key == state %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select></label>
+    <label>Natija<select name="result">
+      {% for key, name in [('all', 'Barcha natijalar'), ('ads', 'Reklama topilgan'),
+                           ('confirmed', 'Tasdiqlangan signal bor'), ('review', 'Tekshiruv kerak')] %}
+      <option value="{{ key }}"{% if key == result %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select></label>
+  </div>
+  <details class="filter-more"{% if period == 'today' or sort != 'title' or dir == 'desc' %} open{% endif %}>
+    <summary>Davr va saralash</summary>
+    <div class="filter-grid channel-filter-grid">
+      <label>Davr<select name="period">
+        <option value="all">Jami</option><option value="today" {{ 'selected' if period == 'today' else '' }}>Bugun</option>
+      </select></label>
+      <label>Saralash<select name="sort">
+        {% for key, name in [
+          ('id', "Qo'shilish tartibi"), ('title', 'Kanal nomi'), ('username', 'Telegram nomi'),
+          ('subscribers', 'Obunachilar'), ('category', 'Toifa'), ('status', "Yig'ish holati"),
+          ('is_active', 'Faollik'), ('tier', 'Daraja'), ('last_fetched_at', "Oxirgi yig'ish"),
+          ('total_posts', 'Jami postlar'), ('posts_24h', '24 soatdagi postlar'), ('last_posted_at', 'Oxirgi post'),
+          ('ad_share', 'Reklama ulushi'), ('violation_signals', 'Signallar'), ('scope', 'Doira')
+        ] %}<option value="{{ key }}" {{ 'selected' if sort == key else '' }}>{{ name }}</option>{% endfor %}
+      </select></label>
+      <label>Tartib<select name="dir">
+        <option value="asc" {{ 'selected' if dir == 'asc' else '' }}>O'sish bo'yicha</option>
+        <option value="desc" {{ 'selected' if dir == 'desc' else '' }}>Kamayish bo'yicha</option>
+      </select></label>
+    </div>
+  </details>
+  <div class="filter-actions">
+    <button type="submit">Ko'rsatish</button>
+    {% if day or q or state != 'all' or result != 'all' or period != 'all' or sort != 'title' or dir != 'asc' %}
+    <a href="/channels">Filtrlarni tozalash</a>{% endif %}
+  </div>
+</form>
+{% include "partials/channels_table.html" %}
+{% endblock %}

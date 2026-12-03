@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Reyestrlar{% endblock %}
+{% block content %}
+<h2>Litsenziya reyestrlari</h2>
+<p class="muted">Rasmiy ro'yxatlarning saqlangan nusxalari (<code>knowledge/registries/</code>). Reklama beruvchi shu ro'yxatlar bilan
+  solishtiriladi; ro'yxatda topilmasa — bu hukm emas, inspektor tekshiradi. <a href="/api/registries">JSON</a></p>
+{% for e in data.errors %}<p class="warn-text small">{{ e }}</p>{% endfor %}
+<div class="scroll">
+<table class="compact striped">
+<thead><tr><th>Reyestr</th><th>Xizmat</th><th class="num">Yozuvlar</th><th>Holatlar</th><th>Olingan</th><th>Manba</th><th>Tekshiruv</th></tr></thead>
+<tbody>
+{% for g in data.registries %}
+<tr>
+  <td><a href="/registries/{{ g.name }}">{{ g.name }}</a><br><span class="small">{{ g.title }}</span></td>
+  <td class="small">{% for s in g.services %}{{ s|label('service') }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+  <td class="num">{{ g.rows|num }}</td>
+  <td class="small">{% for k, n in g.statuses.items() %}{{ k|label('registry_status') }}: {{ n }}{% if not loop.last %}; {% endif %}{% endfor %}</td>
+  <td class="small nowrap">{{ (g.fetched_at or '—')[:16] }}{% if g.as_of %}<br><span class="muted">sahifada: {{ g.as_of }}</span>{% endif %}</td>
+  <td class="small">{% if g.source_url %}<a href="{{ g.source_url|safe_url }}" target="_blank" rel="noopener noreferrer">{{ g.publisher or 'ochish' }} ↗</a>{% else %}{{ g.publisher or '—' }}{% endif %}</td>
+  <td class="small">
+    {% if g.todo %}<span class="badge err" title="{{ g.todo }}">ro'yxat yo'q (TODO)</span>{% endif %}
+    {% if g.sha_ok %}<span class="badge ok">sha256 mos</span>{% elif g.sha_ok is false %}<span class="badge err">sha256 mos emas</span>{% endif %}
+    {% if not g.verified %}<span class="badge warn">qo'lda tekshirilmagan</span>{% endif %}
+    {% for p in g.problems if 'sha256' not in p %}<br><span class="warn-text">{{ p }}</span>{% endfor %}
+  </td>
+</tr>
+{% if g.todo %}<tr><td></td><td colspan="6" class="small muted">TODO: {{ g.todo }}</td></tr>{% endif %}
+{% endfor %}
+</tbody></table>
+</div>
+{% if data.skipped %}<p class="muted small">Boshqa formatdagi fayllar (bu ro'yxatga kirmaydi): {{ data.skipped|join(', ') }}.</p>{% endif %}
+{% endblock %}

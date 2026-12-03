@@ -1,0 +1,36 @@
+name: payment_orgs
+title: To'lov tashkilotlarining reyestri
+source_url: https://cbu.uz/upload/medialibrary/fff/rtamji9zen57mvmbnnsefvpyyw3iy4w9/To_lov_tashkilotlari_Reyestri.xlsx
+source_page: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+fetched_at: '2026-12-02T05:15:43+00:00'
+row_count: 51
+sha256: 3116e5e425d988268236016da565fd4319702e2e848f237791ddb81cc3642d46
+raw_sha256: e1eaf0f2b5dc553a3cbf793e3e8093fd334f391acf99f3be7480e87b16a0bac6
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 'XLSX varag''i: 01.04.2026'
+publisher: cbu.uz (Markaziy bank)
+services:
+- payment
+as_of: null
+raw_files:
+- url: https://cbu.uz/uz/
+  final_url: https://cbu.uz/uz/
+  file: registry_cache/payment_orgs/20261202T051543Z.html
+  sha256: ac7c735cc09ceca68462c2f404ccaf6e0c8c3c97a57a1d351c9107688d09b52f
+  bytes: 427315
+  fetched_at: '2026-12-02T05:14:01+00:00'
+- url: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+  final_url: https://cbu.uz/uz/payment-systems/registers/payment-organizations/
+  file: registry_cache/payment_orgs/20261202T051543Z.2.html
+  sha256: b3a4143baa9f9edbf1c8c3fdcbc8d469c5f1ea62054f637e1efc4f50ab55743b
+  bytes: 191012
+  fetched_at: '2026-12-02T05:15:42+00:00'
+- url: https://cbu.uz/upload/medialibrary/fff/rtamji9zen57mvmbnnsefvpyyw3iy4w9/To_lov_tashkilotlari_Reyestri.xlsx
+  final_url: https://cbu.uz/upload/medialibrary/fff/rtamji9zen57mvmbnnsefvpyyw3iy4w9/To_lov_tashkilotlari_Reyestri.xlsx
+  file: registry_cache/payment_orgs/20261202T051543Z.3.xlsx
+  sha256: 12e2013bbceb1d0ca3245426523d533d9fc9f1992d3810ceef69df06df59ac43
+  bytes: 16837
+  fetched_at: '2026-12-02T05:15:43+00:00'

@@ -1,0 +1,13 @@
+name_raw,name_norm,stir,license_no,license_valid_until,phones,domains,region,status,extra
+"""OSON""",oson,,,,,,,active,"{""aliases"": [""\""BRIO GROUP\"" AJ""], ""issuer"": ""“Aloqabank” AT"", ""operator"": ""\""BRIO GROUP\"" AJ"", ""start_date"": ""2022-10-11"", ""xlsx_row"": 5}"
+"""E-CARD""",e card,,,,,,,active,"{""aliases"": [""\""PAYME\"" AJ""], ""issuer"": ""“Universal bank” ATB"", ""operator"": ""\""PAYME\"" AJ"", ""start_date"": ""2020-08-21"", ""xlsx_row"": 6}"
+"""CLICK""",click,,,,,,,active,"{""aliases"": [""\""CLICK\"" AJ""], ""issuer"": ""“Asia Alliance Bank” ATB"", ""operator"": ""\""CLICK\"" AJ"", ""start_date"": ""2026-10-07"", ""xlsx_row"": 7}"
+“alif.mobi”,alif mobi,,,,,,,active,"{""aliases"": [""“ALIF TECH” AJ""], ""issuer"": ""“Aloqabank” AT"", ""operator"": ""“ALIF TECH” AJ"", ""start_date"": ""2020-11-02"", ""xlsx_row"": 8}"
+“A-pay”,a pay,,,,,,,active,"{""aliases"": [""“CENTER FOR DIGITAL TECHNOLOGY AND INNOVATION” AJ""], ""issuer"": ""“Hamkorbank” ATB"", ""operator"": ""“CENTER FOR DIGITAL TECHNOLOGY AND INNOVATION” AJ"", ""start_date"": ""2024-11-12"", ""xlsx_row"": 9}"
+“GlobalPay”,globalpay,,,,,,,active,"{""aliases"": [""“Global Solutions” AJ""], ""issuer"": ""“Aloqabank” AT"", ""operator"": ""“Global Solutions” AJ"", ""start_date"": ""2021-11-17"", ""xlsx_row"": 10}"
+“Apelsin”,apelsin,,,,,,,active,"{""aliases"": [""“Uzum bank” AJ""], ""issuer"": ""“Uzum bank” AJ"", ""operator"": ""“Uzum bank” AJ"", ""start_date"": ""2022-07-29"", ""xlsx_row"": 11}"
+“ExMoney”,exmoney,,,,,,,active,"{""aliases"": [""“O‘zbekiston Respublikasi Tovar-xomashyo birjasi” AJ""], ""issuer"": ""“Trastbank” XAB"", ""operator"": ""“O‘zbekiston Respublikasi Tovar-xomashyo birjasi” AJ"", ""start_date"": ""2022-08-30"", ""xlsx_row"": 12}"
+“UCOIN”,ucoin,,,,,,,active,"{""aliases"": [""“Universal bank” ATB""], ""issuer"": ""“Universal bank” ATB"", ""operator"": ""“Universal bank” ATB"", ""start_date"": ""2023-02-17"", ""xlsx_row"": 13}"
+“PAYNET WALLET”,paynet wallet,,,,,,,active,"{""aliases"": [""“PAYNET” AJ""], ""issuer"": ""“Xalq banki” AT"", ""operator"": ""“PAYNET” AJ"", ""start_date"": ""2023-07-18"", ""xlsx_row"": 14}"
+“IWON”,iwon,,,,,,,active,"{""aliases"": [""“CHOYKHONA” AJ""], ""issuer"": ""“Orient Finans” XATB"", ""operator"": ""“CHOYKHONA” AJ"", ""start_date"": ""2024-09-01"", ""xlsx_row"": 15}"
+"""SELLO COIN""",sello coin,,,,,,,active,"{""aliases"": [""\""MARKETPLACE TRADING\"" AJ""], ""issuer"": ""“Aloqabank” AT"", ""operator"": ""\""MARKETPLACE TRADING\"" AJ"", ""start_date"": ""2024-12-25"", ""xlsx_row"": 16}"

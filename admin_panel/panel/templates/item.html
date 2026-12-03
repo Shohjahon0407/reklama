@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% from "partials/post_message.html" import message %}
+{% block title %}{{ item.external_ref }}{% endblock %}
+{% block content %}
+{% set meta = item.raw_meta %}
+{# Use the latest finished regular analysis, with the latest record as a fallback. #}
+{% set ns = namespace(open_id=item.analyses[0].id if item.analyses else none) %}
+{% for a in item.analyses|reverse if a.status == 'done' and a.trigger not in ('eval', 'dry') %}{% set ns.open_id = a.id %}{% endfor %}
+{% set open_id = ns.open_id %}
+{% set current_analysis = item.analyses|selectattr('id', 'equalto', open_id)|first|default(none) %}
+<nav class="breadcrumb" aria-label="Sahifa yo'li"><a href="/feed">Manbalar</a><span aria-hidden="true">/</span><span>Post tafsilotlari</span></nav>
+<div class="page-heading item-title">
+  <div>
+    <h1>{{ item.external_ref }}</h1>
+    <div class="post-byline">
+      {% if item.channel %}<a href="/feed{{ query({}, channel=item.channel) }}">{{ item.channel_title or '@' ~ item.channel }}</a>{% endif %}
+      <span>{{ item.posted_at|tk }}</span>
+    </div>
+  </div>
+  {% if item.url %}<a class="page-link" href="{{ item.url|safe_url }}" target="_blank" rel="noopener noreferrer">Telegram'da ochish <span aria-hidden="true">↗</span></a>{% endif %}
+</div>
+<nav class="section-nav" aria-label="Post bo'limlari">
+  <a href="#post-original">Asl post</a>
+  {% if item.media %}<a href="#post-media">Media <span>{{ item.media|length }}</span></a>{% endif %}
+  {% if current_analysis %}<a href="#post-signals">Signallar <span>{{ current_analysis.violations|length }}</span></a>{% endif %}
+  <a href="#post-evidence">Dalillar</a>
+</nav>
+<div class="item-layout">
+<section class="surface item-section" id="post-original">
+  <h2>Asl post</h2>
+  <div class="message-stage">{{ message(item, item, detail=true) }}</div>
+  {% if item.text_html and item.text %}
+  <details class="disclosure item-meta">
+    <summary>Asl matn</summary>
+    <div class="post-text">{{ item.text }}</div>
+  </details>
+  {% endif %}
+  <details class="disclosure item-meta">
+  <summary>Post ma'lumotlari</summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="Post ma'lumotlari jadvali">
+  <table class="compact"><tbody>
+    {% if item.channel %}<tr><th>Telegram kanali</th><td><a href="https://t.me/{{ item.channel }}" target="_blank" rel="noopener noreferrer">@{{ item.channel }}</a></td></tr>{% endif %}
+    <tr><th>Post sanasi</th><td>{{ item.posted_at|tks }}</td></tr>
+    <tr><th>Oxirgi versiya olingan</th><td>{{ item.fetched_at|tks }}</td></tr>
+    <tr><th>Oxirgi ko'rilgan</th><td>{{ item.last_seen_at|tks }}</td></tr>
+    <tr><th>Ko'rishlar</th><td>{{ item.views|num }}</td></tr>
+    <tr><th>Imzo</th><td>{{ item.author_signature or '—' }}</td></tr>
+    <tr><th>Forward manbasi</th><td>{{ item.forwarded_from or '—' }}
+      {% if meta.get('forwarded_from_url') %}<br><a href="{{ meta.forwarded_from_url|safe_url }}" target="_blank" rel="noopener noreferrer">{{ meta.forwarded_from_url }}</a>{% endif %}</td></tr>
+    {% if item.deleted_at or item.deleted_checked_at %}<tr><th>O'chirilganmi</th><td>{% if item.deleted_at %}<span class="badge err">o'chirilgan deb aniqlangan {{ item.deleted_at|tk }}</span>{% else %}topildi (o'chirilmagan){% endif %}{% if item.deleted_checked_at %}<br><span class="muted">oxirgi tekshiruv {{ item.deleted_checked_at|tk }}</span>{% endif %}</td></tr>{% endif %}
+    <tr><th>Til (taxmin)</th><td>{{ item.language_hint or '—' }}</td></tr>
+    <tr><th>Kanal toifasi</th><td>{{ item.channel_category or '—' }}</td></tr>
+    <tr><th>content_hash</th><td class="small"><code>{{ item.content_hash }}</code></td></tr>
+    {% if meta.get('buttons') %}<tr><th>Tugmalar</th><td>{% for b in meta.buttons %}{% if b is mapping %}<a href="{{ b.get('url')|safe_url }}" target="_blank" rel="noopener noreferrer">{{ b.get('text') or b.get('url') }}</a><br>{% endif %}{% endfor %}</td></tr>{% endif %}
+    {% if meta.get('link_preview') %}{% set lp = meta.link_preview %}<tr><th>Havola ko'rinishi</th><td>{% if lp is mapping %}<a href="{{ lp.get('url')|safe_url }}" target="_blank" rel="noopener noreferrer">{{ lp.get('title') or lp.get('url') }}</a><br><span class="muted">{{ lp.get('site_name') or '' }} {{ lp.get('description') or '' }}</span>{% else %}{{ lp }}{% endif %}</td></tr>{% endif %}
+    {% if meta.get('poll') %}<tr><th>So'rovnoma</th><td>{{ meta.poll }}</td></tr>{% endif %}
+    {% if meta.get('reply_to') %}<tr><th>Javob</th><td>{{ meta.reply_to }}</td></tr>{% endif %}
+    {% if meta.get('unsupported') %}<tr><th>Qo'llanmagan</th><td>{{ meta.unsupported }}</td></tr>{% endif %}
+  </tbody></table>
+</div>
+  </details>
+</section>
+<section class="surface post-overview" aria-labelledby="post-overview-title">
+  <div class="section-heading">
+    <h2 id="post-overview-title">Tahlil xulosasi</h2>
+    <div class="row-badges">
+      <span class="badge {{ 'err' if item.analysis_status == 'error' else ('ok' if item.analysis_status == 'done' else '') }}">{{ item.analysis_status|label('analysis_status') }}</span>
+      {% if current_analysis and current_analysis.status == 'done' %}
+      <span class="badge {{ current_analysis.risk_level or 'none' }}">Xavf {{ current_analysis.risk_level|label('risk') }}</span>
+      {% if current_analysis.needs_review %}<span class="badge warn">inspektor tekshiruvi kerak</span>{% endif %}
+      {% if current_analysis.is_ad %}<span class="badge ad">reklama</span>{% endif %}
+      {% if current_analysis.stale %}<span class="badge warn">eski versiya tahlili</span>{% endif %}
+      {% endif %}
+      {% if item.is_edited %}<span class="badge warn">tahrirlangan</span>{% endif %}
+      {% if item.deleted_at %}<span class="badge err">o'chirilgan</span>{% endif %}
+    </div>
+  </div>
+  {% if not item.core.available %}
+  <p class="muted">{{ item.core.message }}</p>
+  {% elif not current_analysis %}
+  <p class="muted">Yadro hali bu postni tahlil qilmagan.</p>
+  {% elif current_analysis.status == 'done' %}
+  <p class="post-summary">{{ current_analysis.summary_uz|scrub or "Xulosa mavjud emas." }}</p>
+  {% elif current_analysis.error %}
+  <p class="notice warning">{{ current_analysis.error }}</p>
+  {% else %}
+  <p class="muted">Tahlil yakunlangach xulosa shu yerda ko'rinadi.</p>
+  {% endif %}
+  {% if current_analysis and current_analysis.needs_review %}
+  <div class="review">
+    <strong>Tekshiruv sabablari</strong>
+    {% if current_analysis.review_reasons %}<ul>{% for reason in current_analysis.review_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% endif %}
+{% if item.deleted_at %}
+<p class="warn-text small">{{ DELETED_BADGE }}: o'chirilgan deb aniqlangan {{ item.deleted_at|tk }}{% if item.deleted_checked_at %} (oxirgi tekshiruv {{ item.deleted_checked_at|tk }}){% endif %}.
+  Snapshotlar, media va dalil paketlari saqlanib qoladi.</p>
+{% endif %}
+{% if item.queue_state and (item.queue_state.attempts or item.queue_state.last_error) %}
+<p class="small">Navbat: urinishlar {{ item.queue_state.attempts }}{% if item.queue_state.next_attempt_at %}, keyingi urinish {{ item.queue_state.next_attempt_at|tk }}{% endif %}
+  {% if item.queue_state.last_error %}<br><span class="warn-text">Oxirgi xato: {{ item.queue_state.last_error }}</span>{% endif %}</p>
+{% endif %}
+<div class="item-actions">
+  {% if settings.read_only %}
+  <span class="muted">DEMO nusxa: qayta tahlilga yuborish o'chirilgan.</span>
+  {% elif item.analysis_status in ('done', 'error') %}
+  <form class="inline-form" hx-post="/actions/items/{{ item.id }}/requeue" hx-target="#action-msg" hx-include="#operator"
+        hx-confirm="Post qayta tahlil navbatiga (pending) qo'yilsinmi?">
+    <button type="submit" class="outline">Qayta tahlilga yuborish</button>
+  </form>
+  <span class="muted">Qoidalar va promptlar o'zgarmagan bo'lsa, natija keshdan bir xil chiqadi.</span>
+  {% elif item.analysis_status == 'skipped_by_policy' %}
+  <span class="muted">Kanal darajasi (tier) bo'yicha tahlil qilinmagan — post o'chirilmagan. Qaytarish:
+    <code>python -m yadro reprocess --channel {{ item.channel or '<kanal>' }}</code></span>
+  {% else %}
+  <span class="muted">Qayta tahlilga faqat "tahlil qilingan" yoki "xato" holatidagi post yuboriladi.</span>
+  {% endif %}
+  <div id="action-msg" role="status"></div>
+</div>
+
+</section>
+</div>
+
+{% if item.media %}
+<details class="surface disclosure item-section">
+  <summary>Media tafsilotlari ({{ item.media|length }})</summary>
+  <ul class="media-details">
+  {% for m in item.media if m.thumb_of_position is none %}
+<li class="small">
+      {{ m.type }}{% if m.kind %} ({{ m.kind }}){% endif %} ·
+      <span class="badge {{ 'ok' if m.status == 'stored' else ('warn' if m.status in ('queued', 'deferred') else 'err') }}">{{ m.status|label('media_status') }}</span>
+      {% if m.duration_sec %} · {{ m.duration_sec }} s{% endif %}{% if m.size_bytes %} · {{ m.size_bytes|filesize }}{% endif %}
+      {% if m.width %} · {{ m.width }}×{{ m.height }}{% endif %}
+      {% if m.reason %}<br><span class="warn-text">Sabab: {{ m.reason }}</span>{% endif %}
+      {% if m.status == 'deferred' %}<br>{% if m.downloadable %}keyin yuklash mumkin (<code>python -m parser fetch-media --deferred</code>){% else %}faqat Telegram ilovasida{% endif %}{% endif %}
+      {% if m.page_url %}<br><a href="{{ m.page_url|safe_url }}" target="_blank" rel="noopener noreferrer">postda ko'rish ↗</a>{% endif %}
+      {% if m.sha256 %}<br><span class="muted">sha256 {{ m.sha256[:16] }}…</span>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
+{% if current_analysis %}
+<section class="surface item-section" id="post-analysis">
+  <h2>Signallar va tahlil</h2>
+  {% with a = current_analysis, is_current = true %}{% include "partials/analysis.html" %}{% endwith %}
+  {% if item.analyses|length > 1 %}
+  <details class="disclosure analysis-history">
+    <summary>Tahlillar tarixi ({{ item.analyses|length - 1 }})</summary>
+    {% for a in item.analyses if a.id != open_id %}
+    {% with is_current = false %}{% include "partials/analysis.html" %}{% endwith %}
+    {% endfor %}
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+<section class="surface item-section" id="post-evidence">
+<h2>Dalillar</h2>
+{% if current_analysis and current_analysis.evidence %}
+{% with a = current_analysis %}{% include "partials/evidence_packages.html" %}{% endwith %}
+{% else %}<p class="muted">Joriy tahlil uchun dalil paketi mavjud emas.</p>{% endif %}
+<details class="disclosure">
+<summary>Post nusxalari va versiyalar tarixi ({{ item.snapshots|length }})</summary>
+{% for sn in item.snapshots %}
+<details class="disclosure snapshot">
+  <summary>v{{ sn.version }} · {{ sn.captured_at|tks }} · html_sha256 <code>{{ sn.html_sha256[:16] }}…</code>{% if sn.diff %} · <strong>o'zgarishlar bor</strong>{% endif %}</summary>
+  <div class="scroll" tabindex="0" role="region" aria-label="Post nusxasi jadvali">
+  <table class="compact"><tbody>
+    <tr><th>Olingan sahifa</th><td><a href="{{ sn.page_url|safe_url }}" target="_blank" rel="noopener noreferrer">{{ sn.page_url }}</a></td></tr>
+    <tr><th>html_sha256</th><td><code>{{ sn.html_sha256 }}</code></td></tr>
+    <tr><th>Sahifa nusxasi</th><td>{{ sn.page_path or '—' }}{% if sn.page_sha256 %}<br><code>{{ sn.page_sha256 }}</code>{% endif %}</td></tr>
+    <tr><th>content_hash</th><td><code>{{ sn.content_hash }}</code></td></tr>
+    {% if sn.state_media %}<tr><th>Media</th><td class="small">{% for sm in sn.state_media %}{{ sm.get('type') }} {{ sm.get('status') }} {{ (sm.get('sha256') or '')[:12] }}<br>{% endfor %}</td></tr>{% endif %}
+  </tbody></table>
+  </div>
+  {% if sn.diff %}
+  <h3>v{{ sn.version - 1 }} → v{{ sn.version }} farqi</h3>
+  <div class="post-text diff">{% for p in sn.diff %}<span class="{{ p.op }}">{{ p.text }}</span>{% endfor %}</div>
+  {% endif %}
+  <details><summary class="small">Post HTML bloki (asl manba, escape qilingan)</summary><pre class="raw">{{ sn.html }}</pre></details>
+</details>
+{% else %}<p class="muted">Post nusxasi mavjud emas.</p>{% endfor %}
+</details>
+</section>
+<details class="surface disclosure item-section">
+<summary>Ajratilgan ma'lumotlar ({{ item.entities|length }})</summary>
+{% if item.entities %}
+<div class="scroll" tabindex="0" role="region" aria-label="Ajratilgan ma'lumotlar jadvali">
+<table class="compact striped"><thead><tr><th>Turi</th><th>Qiymat</th><th>Postdagi ko'rinishi</th><th>Kontekst</th></tr></thead><tbody>
+{% for e in item.entities %}
+<tr><td class="nowrap">{{ e.type|label('entity') }}</td>
+  <td>{% if e.type in ('url', 'button_url', 'tg_link') %}<a href="{{ e.value|safe_url }}" target="_blank" rel="noopener noreferrer">{{ e.value }}</a>{% else %}{{ e.value }}{% endif %}</td>
+  <td>{{ e.raw or '' }}</td><td class="muted">{{ e.context or '' }}</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+{% else %}<p class="muted">Topilmadi.</p>{% endif %}
+</details>
+
+<details class="surface disclosure item-section">
+  <summary>Texnik ma'lumotlar</summary>
+  <p><a href="/api/items/{{ item.id }}">Post ma'lumotlari (JSON)</a></p>
+</details>
+{% endblock %}

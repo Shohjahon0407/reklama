@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ registry.name }}{% endblock %}
+{% block content %}
+<h2>{{ registry.name }} <span class="muted small">{{ registry.title }}</span></h2>
+<p class="small">{{ registry.rows }} ta yozuv · olingan {{ registry.fetched_at or '—' }}{% if registry.as_of %} · sahifada {{ registry.as_of }}{% endif %}
+  {% if registry.source_url %} · <a href="{{ registry.source_url|safe_url }}" target="_blank" rel="noopener noreferrer">manba ↗</a>{% endif %}
+  {% if registry.sha256 %} · sha256 <code>{{ registry.sha256[:16] }}…</code>{% endif %}
+  · <a href="/api/registries/{{ registry.name }}">JSON</a> · <a href="/registries">← barcha reyestrlar</a></p>
+{% if registry.todo %}<p class="warn-text small">TODO: {{ registry.todo }}</p>{% endif %}
+{% for n in registry.notes %}<p class="muted small">{{ n }}</p>{% endfor %}
+<form class="filters" method="get">
+  <label>Qidiruv<input name="q" value="{{ q }}" placeholder="nom, STIR, litsenziya, telefon, domen"></label>
+  <button type="submit">Qidirish</button>
+</form>
+<p class="small">{{ total }} ta yozuv{% if total > rows|length %} (birinchi {{ rows|length }} tasi){% endif %}.</p>
+<div class="scroll">
+<table class="compact striped">
+<thead><tr><th>Nomi</th><th>STIR</th><th>Litsenziya</th><th>Muddati</th><th>Holati</th><th>Telefon / domen</th><th>Hudud</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r.get('name_raw') }}</td><td>{{ r.get('stir') or '—' }}</td><td>{{ r.get('license_no') or '—' }}</td>
+  <td class="nowrap">{{ r.get('license_valid_until') or '—' }}</td><td>{{ (r.get('status') or 'unknown')|label('registry_status') }}</td>
+  <td class="small">{{ (r.get('phones') or '')|replace(';', ', ') }} {{ (r.get('domains') or '')|replace(';', ', ') }}</td><td class="small">{{ r.get('region') or '' }}</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+{% endblock %}

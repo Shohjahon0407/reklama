@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Baholash{% endblock %}
+{% block content %}
+<h2>Baholash partiyalari</h2>
+<p class="warn-text small">Ko'r-ko'rona yorliqlash: yorliq qo'yib bo'lguncha paneldagi tahlil natijalariga qaramang. Bu sahifada
+  model natijasi yo'q; hisobot (<code>python -m yadro eval --batch NNN</code> dan keyin) alohida sahifada ochiladi.</p>
+<p class="muted small">Yorliqlash <code>view.html</code> va <code>labels.csv</code> orqali, panelsiz: {{ eval_dir }}. <a href="/api/eval">JSON</a></p>
+{% if batches %}
+<table class="compact striped">
+<thead><tr><th>Partiya</th><th>Yaratilgan</th><th>Tanlov</th><th class="num">Postlar</th><th class="num">Yorliqlangan</th><th>Hisobot</th></tr></thead>
+<tbody>
+{% for b in batches %}
+<tr><td>{{ b.name }}{% for p in b.problems %}<br><span class="warn-text small">{{ p }}</span>{% endfor %}</td>
+  <td class="small">{{ b.created_at or '—' }}</td>
+  <td class="small">{{ b.method or '—' }}{% if b.rules_version %}<br><span class="muted">rules {{ b.rules_version }}</span>{% endif %}</td>
+  <td class="num">{{ b.rows }}{% if b.n_selected is not none and b.n_selected != b.rows %} <span class="muted">/ {{ b.n_selected }}</span>{% endif %}</td>
+  <td class="num">{{ b.labelled }} <span class="muted">({{ ((b.labelled / b.rows) if b.rows else none)|pct }})</span></td>
+  <td>{% if b.has_report %}<a href="/eval/{{ b.name }}/report">hisobot</a>{% else %}<span class="muted">hali yo'q</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">Partiya yo'q ({{ eval_dir }}).</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# API keys (main_yadro/.env and any other .env) must never be committed.
+.env
+.env.*
+!.env.example
+
+# Runtime data, including archived door data and exports from real posts.
+/main_yadro/door*_data*/*
+!/main_yadro/door*_data/.gitkeep
+/main_yadro/core_data/*
+!/main_yadro/core_data/.gitignore
+/main_yadro/eval/
+/demo_data/
+
+# Admin panel action journal.
+/admin_panel/logs/
+
+# Local databases, logs and session files in custom data locations.
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.log
+.itv_session

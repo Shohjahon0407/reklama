@@ -1,0 +1,142 @@
+# Watched public Telegram channels (door 1).
+#   username: public @username without "@" (a t.me link is accepted too)
+#   category: optional tag (news, finance, blogger, retail, ...)
+#   active:   false to stop collecting without losing the history
+# Channels removed from this file are deactivated in the database, their data stays.
+# All of these answered at t.me/s/<username> on 2026-12-01.
+channels:
+  # news
+  - username: kunuz
+    category: news
+    tier: off
+  - username: kunuzru
+    category: news
+    tier: off
+  - username: daryo
+    category: news
+    tier: off
+  - username: gazetauz
+    category: news
+    tier: off
+  - username: qalampir
+    category: news
+    tier: off
+  - username: zamonuz
+    category: news
+    tier: off
+  - username: uznews
+    category: news
+    tier: off
+  - username: uzdaily
+    category: news
+    tier: off
+  - username: spotuz
+    category: business_news
+    tier: off
+  # sport
+  - username: uzreport
+    category: sport
+    tier: off
+  - username: stadionuz
+    category: sport
+    tier: off
+  # bloggers
+  - username: xushnudbek
+    category: blogger
+    tier: off
+  # finance
+  - username: uzumbank
+    category: finance
+    tier: off
+  - username: anorbank
+    category: finance
+    tier: off
+  - username: click_uz
+    category: finance
+    tier: off
+  # retail / marketplaces
+  - username: uzum_market
+    category: retail
+    tier: off
+  - username: korzinkauz
+    category: retail
+    tier: off
+  - username: bozoruz
+    category: retail
+    tier: off
+  # telecom / transport
+  - username: uzmobile
+    category: telecom
+    tier: off
+  - username: uzbekistanairways
+    category: transport
+    tier: off
+  # education
+  - username: najottalim
+    category: education
+    tier: off
+  - username: mohirdev
+    category: education
+    tier: off
+  - username: pdpuz
+    category: education
+    tier: off
+  # real estate
+  - username: uyjoy_uz
+    category: real_estate
+    tier: off
+  # tech
+  - username: aliftech
+    category: tech
+    tier: off
+  - username: ganoshifouzbekiston
+    category: health
+    tier: high
+  - username: picksaytpulishlash
+    category: fraud_invest
+    tier: high
+  - username: asaxiyuz
+    category: retail_control
+    tier: control
+  - username: algotredinguzb
+    category: fraud_invest
+    tier: high
+  - username: uzb_tekin_kupon
+    category: gambling
+    tier: high
+  - username: futbol_tv_offical
+    category: gambling
+    tier: high
+  - username: faberlic_bad_masadikova
+    category: health
+    tier: high
+  - username: almaliksibirskoezdorovie
+    category: health
+    tier: high
+  - username: swuzbekistan
+    category: health
+    tier: high
+  - username: faberlicbiznesuz
+    category: mlm
+    tier: high
+  - username: dr_akbarshoh
+    category: medical
+    tier: high
+  - username: texnomart
+    category: retail
+    tier: high
+  - username: mediapark_uzb
+    category: retail
+    tier: high
+  - username: xopshop
+    category: retail
+    tier: high
+  - username: bizninguylar
+    category: real_estate
+    tier: high
+  - username: katalog_oriflame_uzbekistana
+    category: retail_control
+    tier: control
+  - username: sara_xabarlar
+    category: news
+    tier: high

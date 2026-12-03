@@ -1,0 +1,219 @@
+{% set marks, placed = highlight(a) %}
+{% if is_current %}
+<div class="current-analysis">
+<p class="analysis-label">
+{% else %}
+<details class="disclosure analysis">
+<summary>
+{% endif %}
+  <strong>Tahlil #{{ a.id }}</strong>
+  <span class="badge {{ 'ok' if a.status == 'done' else ('err' if a.status == 'error' else 'warn') }}">{{ a.status|label('analysis_status')|capitalize }}</span>
+  {% if a.status == 'done' %}<span class="badge {{ a.risk_level or 'none' }}">xavf: {{ a.risk_level|label('risk') }}</span>{% endif %}
+  {% if a.is_ad %}<span class="badge ad">reklama</span>{% elif a.is_ad is not none %}<span class="badge">reklama emas</span>{% endif %}
+  {% if a.violations %}<span class="badge err">{{ a.violations|length }} signal</span>{% endif %}
+  {% if a.precedent_hits %}<span class="badge err">⚑ ilgari jarimaga tortilgan</span>{% endif %}
+  {% if a.needs_review and not is_current %}<span class="badge warn">inspektor tekshiruvi kerak</span>{% endif %}
+  {% if a.scope and a.scope != 'uz' %}<span class="badge {{ 'warn' if a.scope == 'out_of_scope' else '' }}">doira: {{ a.scope|label('scope') }}</span>{% endif %}
+  {% if a.triage_tier %}<span class="badge">triage: {{ a.triage_tier }}{% if a.triage_control %} (nazorat){% endif %}</span>{% endif %}
+  {% if a.stale %}<span class="badge warn">eski versiya (snapshot {{ a.evidence_snapshot_id }})</span>{% endif %}
+  <span class="muted">{{ a.finished_at|tk }} · {{ a.trigger|label('trigger') }}</span>
+{% if is_current %}</p>{% else %}</summary>{% endif %}
+
+
+{% if not is_current %}
+{% if a.error %}<p class="warn-text"><strong>Xato:</strong> {{ a.error }}</p>{% endif %}
+
+{% if a.needs_review %}
+<div class="review">
+  <strong>Inspektor tekshiruvi kerak.</strong> Bu tahlil yakuniy xulosa emas: quyidagilarni odam tekshirishi kerak.
+  {% if a.review_reasons %}<ul class="small">{% for reason in a.review_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+
+{% if a.evidence %}{% include "partials/evidence_packages.html" %}{% endif %}
+{% endif %}
+{% if a.status == 'done' %}
+{% if not is_current %}<h3>Xulosa</h3>
+<p>{{ a.summary_uz|scrub or '—' }}</p>{% endif %}
+<p class="small">Xavf: <span class="badge {{ a.risk_level or 'none' }}">{{ a.risk_level|label('risk') }}</span> (ball {{ a.risk_score if a.risk_score is not none else '—' }})
+  · reklama: {{ 'ha' if a.is_ad else ('yo\'q' if a.is_ad is not none else '—') }}{% if a.ad_confidence is not none %} (ishonch {{ '%.2f'|format(a.ad_confidence) }}){% endif %}
+  · toifalar: {% for c in a.categories %}<span class="badge">{{ c }}</span>{% else %}—{% endfor %}
+  {% if not a.advertiser %}· reklama beruvchi (taxmin): {{ a.advertiser_guess or '—' }}{% endif %}</p>
+{% if a.advertiser %}{% set adv = a.advertiser %}
+<table class="compact"><tbody>
+  <tr><th>Reklama beruvchi</th><td>{{ adv.get('name') or '—' }} <span class="badge">{{ adv.get('type')|label('advertiser_type') }}</span></td>
+      <th>Litsenziya talab qiladigan xizmat</th><td>{{ adv.get('service')|label('service') }}</td></tr>
+  <tr><th>Litsenziya haqida</th><td colspan="3">{% if adv.get('license_claimed') %}materialda aytilgan{% if adv.get('license_text') %}: <q>{{ adv.get('license_text') }}</q>{% endif %}{% else %}materialda aytilmagan{% endif %}</td></tr>
+</tbody></table>
+{% endif %}
+{% endif %}
+{% if a.media_not_analyzed %}
+<p class="warn-text small">Ba'zi media tahlil qilinmagan:
+  {% for g in a.media_gaps %}{% if g is mapping %}{{ g.get('type') }} {{ g.get('kind') or '' }} {{ g.get('status') or '' }} — {{ g.get('reason') or '' }}{% else %}{{ g }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</p>
+{% endif %}
+
+<h3{% if is_current %} id="post-signals"{% endif %}>Buzilish signallari <span class="section-count">{{ a.violations|length }}</span></h3>
+{% for v in a.violations %}
+<div class="violation {{ '' if v.verified_evidence else 'unverified' }}"{% if v.id not in placed %} id="v-{{ v.id }}"{% endif %}>
+  <div><strong>{{ v.rule_id }}</strong> {{ v.rule_title or '' }}
+    <span class="badge">{{ v.category }}</span>
+    <span class="badge {{ v.severity }}">{{ v.severity|label('severity') }}</span>{% if v.severity_base and v.severity_base != v.severity %} <span class="muted">(asosiy: {{ v.severity_base }})</span>{% endif %}
+    <span class="muted">ishonch {{ '%.2f'|format(v.confidence) }}</span>
+    {% if v.confirmed %}<span class="badge ok">tasdiqlangan</span>
+    {% elif v.needs_review %}<span class="badge warn">tekshirish kerak</span>
+    {% elif v.confirmed is none and v.needs_review is none %}<span class="badge">{{ PRE_V3 }}</span>
+    {% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}</div>
+  <blockquote class="small">"{{ v.evidence_quote }}"<br>
+    <span class="muted">model manbasi: {{ v.evidence_source or '—' }}{% if v.matched_source and v.matched_source != v.evidence_source %} → topilgan joy: {{ v.matched_source }}{% endif %}
+    · moslik: {{ (v.match_method or 'none')|label('match') }}{% if v.match_score is not none %} {{ v.match_score }}{% endif %}</span>
+    {% if v.id in placed %} · <a href="#v-{{ v.id }}">matnda ko'rish ↑</a>{% endif %}</blockquote>
+  {% if not v.verified_evidence %}<p class="warn-text small">⚠ Iqtibos topilmadi: model keltirgan iqtibos ajratilgan matnda yo'q, xavf bahosiga kirmagan.</p>
+  {% elif v.id not in placed %}<p class="muted small">Iqtibos tasdiqlangan, lekin matndagi joyi aniqlanmadi.</p>{% endif %}
+  {% if not v.source_verified %}<p class="warn-text small">⚠ Manba tasdiqlanmagan: tahlil paytida modda matni lex.uz bilan solishtirib tasdiqlanmagan edi.</p>{% endif %}
+  <p class="small"><strong>Izoh:</strong> {{ v.explanation|scrub or '—' }}</p>
+  <p class="small">Manba: {% for ref in v.source_refs %}<a href="/sources/{{ ref.ref }}">{{ ref.label }}</a>
+      {% if ref.url %}(<a href="{{ ref.url|safe_url }}" target="_blank" rel="noopener noreferrer">lex.uz ↗</a>){% endif %}
+      {% if ref.verified_now %}<span class="badge ok">hozir tasdiqlangan</span>{% elif ref.verified_now is none %}<span class="badge err">noma'lum manba</span>{% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}{% if not loop.last %}; {% endif %}
+    {% endfor %}
+    {% if v.fine_ref %}· javobgarlik: <a href="/sources/{{ v.fine_ref.ref }}">{{ v.fine_ref.label }}</a>{% endif %}
+    {% if v.registry_check_ids %}· reyestr tekshiruvlari: {% for rid in v.registry_check_ids %}<a href="#rc-{{ rid }}">#{{ rid }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+</div>
+{% else %}<p class="muted">Buzilish signali yo'q.</p>{% endfor %}
+
+{% if a.registry_checks %}
+<h3>Reyestr tekshiruvlari</h3>
+<p class="muted small">"Rasmiy ro'yxatda topilmadi" hukm emas: nom boshqacha yozilgan yoki ro'yxat yangilanmagan bo'lishi mumkin, inspektor tekshiradi.</p>
+{% for g in a.registry_checks %}{% set d = g.details %}
+<div class="registry" id="rc-{{ g.id }}">
+  <div><strong>#{{ g.id }} {{ g.registry }}</strong>
+  {% if g.result %}
+    <span class="badge {{ 'ok' if g.result == 'match' else ('err' if g.result == 'expired' else ('warn' if g.result in ('no_match', 'ambiguous') else '')) }}">{{ g.result|label('registry_result') }}</span>
+    {% if g.needs_review %}<span class="badge warn">tekshirish kerak</span>{% endif %}
+    {% if g.service %}<span class="muted">xizmat: {{ g.service|label('service') }}</span>{% endif %}
+  {% else %}
+    <span class="badge {{ 'ok' if g.matched else 'warn' }}">{{ ('match' if g.matched else 'no_match')|label('registry_result') }}</span>
+    <span class="badge">{{ PRE_V3 }}</span>
+  {% endif %}</div>
+  <table class="compact"><tbody>
+    {% if g.key_type %}<tr><th>Kalit</th><td>{{ g.key_type|label('key_type') }}: <code>{{ g.entity_value }}</code>{% if g.confidence is not none %} · ishonch {{ '%.2f'|format(g.confidence) }}{% endif %}{% if g.match_method %} · {{ g.match_method }}{% endif %}</td></tr>
+    {% elif g.entity_type != 'service' %}<tr><th>Qiymat</th><td>{{ g.entity_type|label('entity') }}: <code>{{ g.entity_value }}</code>{% if g.score is not none %} · ball {{ g.score }}{% endif %}</td></tr>{% endif %}
+    {% if d.get('reason') %}<tr><th>Sabab</th><td>{{ d.get('reason')|label('registry_reason') }}</td></tr>{% endif %}
+    {% if d.get('keys_tried') %}<tr><th>Tekshirilgan kalitlar</th><td>{% for k in d.get('keys_tried') %}{{ k|label('key_type') }}{% set kv = (d.get('key_values') or {}).get(k) if (d.get('key_values') is mapping) else none %}{% if kv %} <code>{{ kv }}</code>{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endif %}
+    {% if g.matched_row %}{% set row = g.matched_row %}
+    <tr><th>Ro'yxatdagi yozuv</th><td>{{ row.get('name_raw') or '—' }}
+      <br><span class="small">STIR {{ row.get('stir') or '—' }} · litsenziya {{ row.get('license_no') or '—' }} · muddati {{ row.get('license_valid_until') or '—' }}
+      · holati {{ row.get('status')|label('registry_status') }}{% if row.get('region') %} · {{ row.get('region') }}{% endif %}</span>
+      {% if row.get('phones') or row.get('domains') %}<br><span class="small muted">{{ row.get('phones') or '' }} {{ row.get('domains') or '' }}</span>{% endif %}</td></tr>
+    {% endif %}
+    {% if d.get('candidates') %}<tr><th>Mos yozuvlar</th><td class="small">{% for c in d.get('candidates') %}{% if c is mapping %}{{ c.get('name_raw') or c }}{% if c.get('score') is not none %} ({{ c.get('score') }}){% endif %}{% else %}{{ c }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endif %}
+    {% if d.get('candidate') is mapping %}<tr><th>Nomi o'xshash yozuv</th><td class="small">{{ d.candidate.get('name_raw') }} ({{ d.candidate.get('score') }}/100{% if d.candidate.get('partial_name') %}, nomning bir qismi{% endif %}) — moslik uchun yetarli emas</td></tr>
+    {% elif d.get('candidate') %}<tr><th>Nomzod</th><td class="small">{{ d.get('candidate') }}</td></tr>{% endif %}
+    {% if g.registry_fetched_at or g.registry_sha256 %}<tr><th>Reyestr nusxasi</th><td class="small">{{ g.registry_fetched_at or '—' }} holatiga{% if g.registry_sha256 %} · sha256 <code title="{{ g.registry_sha256 }}">{{ g.registry_sha256[:16] }}…</code>{% endif %}
+      {% if d.get('source_url') %} · <a href="{{ d.get('source_url')|safe_url }}" target="_blank" rel="noopener noreferrer">manba ↗</a>{% endif %}</td></tr>{% endif %}
+  </tbody></table>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if a.precedent_hits %}
+<h4>⚑ Ilgari jarimaga tortilgan</h4>
+<p class="muted small">Raqobat qo'mitasi avval jarimaga tortgan kompaniya yoki sahifa bilan mos keldi. Bu hukm emas,
+  faqat ustuvorlik belgisi (modelga berilmaydi).</p>
+<table class="compact"><thead><tr><th>Nomi</th><th>Turi</th><th>Toifa</th><th>Qaror sanasi</th><th>Nima bilan mos</th><th>Manba</th></tr></thead><tbody>
+{% for h in a.precedent_hits %}
+<tr><td><strong>{{ h.get('name') or '—' }}</strong></td><td>{{ h.get('kind')|label('precedent_kind') }}</td>
+  <td>{{ h.get('category') or '—' }}</td><td>{{ h.get('decision_date') or '—' }}</td>
+  <td class="small">{{ h.get('matched_on') or '—' }}: <code>{{ h.get('value') or '' }}</code> ({{ h.get('method') or '—' }})</td>
+  <td class="small">{% if h.get('source_url') %}<a href="{{ h.get('source_url')|safe_url }}" target="_blank" rel="noopener noreferrer">maqola ↗</a>{% else %}—{% endif %}
+    {% if not h.get('verified') %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+
+<h3>Ajratilgan mazmun ({{ a.chunks|length }} bo'lak)</h3>
+{% for ch in a.chunks %}
+{% set rendered = marks.get(ch.id) %}
+<div class="chunk">
+  {% if ch.media_url %}<a href="{{ ch.media_url }}" target="_blank" rel="noopener"><img src="{{ ch.media_url }}" alt="manba rasm" loading="lazy"></a>{% endif %}
+  <div class="small"><strong>{{ ch.kind|label('chunk') }}</strong> <code>[{{ ch.source_id }}]</code>{% if ch.language %} · {{ ch.language }}{% endif %}</div>
+  <div class="post-text">{% if ch.text %}{{ rendered[0] }}{% else %}<span class="muted">(matn yo'q)</span>{% endif %}</div>
+  {% if ch.visual_description %}<div class="small muted">Tasvir tavsifi (iqtibos emas): {{ rendered[1] }}</div>{% endif %}
+</div>
+{% else %}<p class="muted">Bo'laklar yo'q.</p>{% endfor %}
+{% if a.combined_text %}<details><summary class="small">combined_text (modelga berilgan ko'rinish)</summary><pre class="raw">{{ a.combined_text }}</pre></details>{% endif %}
+
+<details class="disclosure analysis-technical">
+<summary>Texnik tafsilotlar</summary>
+<table class="compact"><tbody>
+  <tr><th>Vaqt</th><td>{{ a.started_at|tks }} → {{ a.finished_at|hms }} ({{ ((a.duration_ms / 1000) if a.duration_ms is not none else none)|dur }})</td>
+      <th>Narx</th><td>{{ a.cost_usd|usd(5) }} · tokenlar {{ a.tokens_in|num }} / {{ a.tokens_out|num }}{% if a.cache_read_tokens %} (kesh {{ a.cache_read_tokens|num }}){% endif %}</td></tr>
+  <tr><th>rules_version</th><td><code>{{ a.rules_version or '—' }}</code>{% if view.version and a.rules_version and a.rules_version != view.version %} <span class="badge warn">joriy: {{ view.version }}</span>{% endif %}</td>
+      <th>pipeline</th><td><code>{{ a.pipeline_version or '—' }}</code> · snapshot {{ a.evidence_snapshot_id or '—' }}</td></tr>
+  <tr><th>Modellar</th><td colspan="3" class="small">{% for k, v in a.models.items() if not k.startswith('cfg_') %}{{ k }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>
+</tbody></table>
+
+{% if a.triage_tier or a.scope %}
+<h4>Saralash (triage) va doira</h4>
+<table class="compact"><tbody>
+  {% if a.triage_tier %}
+  <tr><th>Triage</th><td><span class="badge">{{ a.triage_tier|label('tier') }}</span>
+    {% if a.triage_score is not none %} ball {{ a.triage_score }}/100{% endif %}
+    {% if a.triage_control %} · <span class="badge warn">nazorat namunasi: "skip" bo'lsa ham to'liq tahlil qilindi</span>{% endif %}</td></tr>
+  {% if a.triage_reasons %}<tr><th>Sabablar</th><td class="small">{{ a.triage_reasons|join('; ') }}</td></tr>{% endif %}
+  {% endif %}
+  {% if a.scope %}<tr><th>Doira (kanal auditoriyasi)</th><td><span class="badge {{ 'warn' if a.scope == 'out_of_scope' else ('ok' if a.scope == 'uz' else '') }}">{{ a.scope|label('scope') }}</span>
+    {% if a.scope == 'out_of_scope' %}<span class="muted small">hisobotlarda standart holatda hisobga olinmaydi</span>{% endif %}</td></tr>{% endif %}
+</tbody></table>
+{% endif %}
+
+{% if a.stages %}
+<h4>Bosqichlar</h4>
+<table class="compact"><tbody>
+{% for name, st in a.stages.items() %}
+<tr><td>{{ name|label('stage') }}</td>
+  <td><span class="badge {{ 'ok' if st.get('status') == 'ok' else '' }}">{{ st.get('status') }}</span></td>
+  <td class="num">{{ st.get('ms', '') }}{% if st.get('ms') is not none %} ms{% endif %}</td>
+  <td class="small muted">{% for k, v in st.items() if k not in ('status', 'ms') %}{{ k }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endif %}
+
+{% if a.prefilter %}
+{% set pf = a.prefilter %}
+<h4>Prefilter</h4>
+<table class="compact"><tbody>
+  {% for rid, hits in (pf.get('signal_hits') or {}).items() %}
+  <tr><th>{{ rid }}</th><td>signal: {% for h in hits %}<code>{{ h }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+  {% endfor %}
+  {% for rid, hits in (pf.get('strong_hits') or {}).items() %}
+  <tr><th>{{ rid }}</th><td><strong>kuchli signal:</strong> {% for h in hits %}<code>{{ h }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+  {% endfor %}
+  {% if pf.get('flags') %}<tr><th>Belgilar</th><td>{% for k, v in pf.flags.items() %}<span class="badge {{ 'warn' if v else '' }}">{{ k }}: {{ 'ha' if v else 'yo\'q' }}</span>{% endfor %}</td></tr>{% endif %}
+  {% if pf.get('foreign_currency') %}<tr><th>Valyuta</th><td>{{ pf.foreign_currency|join('; ') }}</td></tr>{% endif %}
+  {% if pf.get('ad_marker') %}<tr><th>Reklama belgisi</th><td>{{ pf.ad_marker }}</td></tr>{% endif %}
+  {% if pf.get('language') %}<tr><th>Til</th><td class="small">{{ pf.language.get('shares') }} · so'zlar {{ pf.language.get('words') }} · davlat tili: {{ 'bor' if pf.language.get('has_state_language') else 'yo\'q' }}</td></tr>{% endif %}
+  <tr><th>Tanlangan qoidalar</th><td>{% for r in a.candidate_rules %}<span class="badge">{{ r }}</span>{% else %}—{% endfor %}</td></tr>
+</tbody></table>
+{% endif %}
+
+{% if a.dropped_violations %}
+<h4>Tashlab yuborilgan javoblar (model nomzod bo'lmagan qoidani keltirgan)</h4>
+<table class="compact"><tbody>{% for d in a.dropped_violations %}<tr><td>{{ d.get('rule_id') if d is mapping else d }}</td><td>{{ d.get('reason') if d is mapping else '' }}</td><td class="muted">{{ d.get('quote') if d is mapping else '' }}</td></tr>{% endfor %}</tbody></table>
+{% endif %}
+
+{% if a.api_calls %}
+<details><summary class="small">API chaqiruvlari ({{ a.api_calls|length }})</summary>
+<table class="compact"><thead><tr><th>Bosqich</th><th>Model</th><th>Holat</th><th class="num">Kirish</th><th class="num">Chiqish</th><th class="num">Narx</th><th class="num">ms</th></tr></thead><tbody>
+{% for call in a.api_calls %}
+<tr><td>{{ call.stage }}</td><td class="small">{{ call.provider }} / {{ call.model }}{% if call.from_cache %} <span class="badge">kesh</span>{% endif %}</td>
+  <td>{{ call.status }}{% if call.error %}<br><span class="warn-text small">{{ call.error[:200] }}</span>{% endif %}</td>
+  <td class="num">{{ call.tokens_in|num }}</td><td class="num">{{ (call.tokens_out + call.thinking_tokens)|num }}</td>
+  <td class="num">{{ call.cost_usd|usd(5) }}</td><td class="num">{{ call.duration_ms|num }}</td></tr>
+{% endfor %}
+</tbody></table>
+</details>
+{% endif %}
+
+<details><summary class="small">Xom JSON</summary><pre class="raw">{{ a.model_dump(mode='json')|pretty_json }}</pre></details>
+</details>
+{% if is_current %}</div>{% else %}</details>{% endif %}

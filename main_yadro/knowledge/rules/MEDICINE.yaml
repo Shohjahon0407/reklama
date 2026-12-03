@@ -1,0 +1,137 @@
+# Dori vositalari (34-modda). Draft rules written from knowledge/sources/reklama_qonuni/modda_034.yaml
+# (fetched from lex.uz on 2026-12-03); a lawyer should review them before the results are relied on.
+# Added for door 2 (TV): pharmacy spots are among the most frequent prime-time ads.
+# Signals are regexes over the canonical form of the text (lowercase Latin, no apostrophes).
+category:
+  code: MEDICINE
+  title: "Dori vositalari"
+  description_for_model: >-
+    Medicines (dori vositalari) of any kind: tablets, syrups, sprays, drops, ointments, injections, cold and
+    flu remedies, painkillers, vitamins sold as medicines; pharmaceutical brands and pharmacies advertising a
+    specific medicine. A registration number ("ro'yxatdan o'tkazish guvohnomasi", "R-DV/..."), a manufacturer
+    "pharm" and an instruction-leaflet warning are typical. Not for food supplements (BAD), which belong to
+    PROHIBITED_GOODS.
+
+rules:
+  - id: MEDICINE_01
+    title: "Retseptsiz dori reklamasida qarshi ko'rsatmalar / yo'riqnoma / mutaxassis maslahati haqida ogohlantirish yo'q"
+    source_refs: [reklama_qonuni/modda_034]
+    question: >-
+      Material retseptsiz beriladigan dori vositasini reklama qiladimi, va agar shunday bo'lsa, unda qo'llashga
+      qarshi ko'rsatmalar mavjudligi, qo'llashga doir yo'riqnoma bilan tanishish yoki mutaxassis maslahatini
+      olish zarurligi to'g'risidagi ogohlantirish bormi (ovozda yoki kadrdagi yozuvda)?
+    severity: medium
+    signals:
+      - '\b(dori vosita\w*|tabletka\w*|sirop\w*|kapli|tomchi\w*|malham\w*|sprey\w*|apteka\w*|dorixona\w*)\b'
+      - '\b\w+ ?pharm\w*|\bfarm\w*\b'
+    always_check_in: [MEDICINE]
+    notes_for_model: >-
+      The warning may be on screen in small letters (frames) or spoken. Typical wording: "Qarshi ko'rsatmalar
+      bor, qo'llashdan oldin yo'riqnoma bilan tanishing yoki shifokor bilan maslahatlashing". If any frame or
+      the transcript carries such a warning, put the rule into no_violation_rules. Frames are only a sample of
+      the video (3-5 stills): when no warning is seen, say that it was not found in the frames and transcript
+      that were checked, not that it is absent from the whole spot.
+    signal_tests:
+      positive:
+        - "Dorixonalarda sotiladi, tabletka"
+        - "Nika Pharm ishlab chiqaruvchi"
+      negative:
+        - "Yangi stadion qurilishi boshlandi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: MEDICINE_02
+    title: "Dori reklamasida shifokor/taniqli shaxs, minnatdorchilik, kasallik tasviri yoki o'z-o'zini davolashga undash"
+    source_refs: [reklama_qonuni/modda_034]
+    question: >-
+      Dori vositasi reklamasida quyidagilardan biri bormi: taniqli shaxslar, tibbiyot xodimlari yoki
+      shifokorga o'xshatib kiyintirilgan shaxslar ishtiroki; olimlar, shifokorlar tavsiyalari yoki alohida
+      shaxslarning minnatdorchiligi va dori ta'siri haqidagi hikoyalari; kasallik (jarohat) yoki dori ta'sirida
+      organizmdagi o'zgarishlarni ko'rsatuvchi videolavha yoki tasvir; dorini haddan ziyod yoki noto'g'ri
+      ishlatishga undash; shifokor maslahatisiz mustaqil davolanish mumkinligi haqida taassurot; dori
+      muvaffaqiyatli qo'llangan muayyan hollarga havola?
+    severity: high
+    signals:
+      - '\b(shifokor|vrach|doktor|tibbiyot xodim\w*)\b'
+      - '\b(menga yordam ber\w*|rahmat\w*|tavsiya qil\w*)\b'
+    always_check_in: [MEDICINE]
+    notes_for_model: >-
+      Article 34 exempts the presence of doctors only for ads aimed at medical staff, at medical events and in
+      print; a TV spot is none of these. A person in a white coat or with a stethoscope counts as looking like
+      a doctor. An animated diagram of the medicine acting in the body is allowed only when that effect is
+      clinically confirmed; the material cannot prove that, so describe what is shown and lower confidence.
+      Name the frame or the transcript words that show the element.
+    signal_tests:
+      positive:
+        - "Shifokor tavsiya qiladi"
+        - "Menga yordam berdi, rahmat!"
+      negative:
+        - "Bugun havo ochiq bo'ladi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: MEDICINE_03
+    title: "Retseptsiz dori reklamasida taqiqlangan da'vo (eng samarali, kafolat, nojo'ya ta'sirsiz, ichmasangiz yomonlashadi)"
+    source_refs: [reklama_qonuni/modda_034]
+    question: >-
+      Retseptsiz dori vositasi reklamasi dorini nojo'ya ta'sirlari yo'qligi jihatidan noyob, eng samarali yoki
+      eng xavfsiz deb taqdim etadimi; tarkibi, kelib chiqishi, yangiligi yoki patentlanganligi haqida
+      yanglishtiradimi; uni biologik faol qo'shimcha, kosmetika, gigiyena vositasi yoki boshqa tovar deb
+      ta'kidlaydimi; boshqa dorilar bilan noto'g'ri taqqoslaydimi; ta'siri kafolatlangan deydimi; dorini
+      qabul qilmaslik salomatlikni yomonlashtirishi mumkinligini uqtiradimi?
+    severity: medium
+    signals:
+      - '\b(eng (samarali|xavfsiz|yaxshi|kuchli|tez)|kafolat\w*|100 ?%|nojoya tasir\w* (yoq|siz)|tasirsiz)\b'
+    strong_signals:
+      - '\b(eng samarali|eng xavfsiz|nojoya tasir\w* yoq)\b.{0,120}\b(dori|tabletka\w*|sirop\w*|sprey\w*)'
+    always_check_in: [MEDICINE]
+    notes_for_model: >-
+      Quote the exact words. "Tez yordam beradi" alone is not "eng samarali"; a superlative or a guarantee is
+      needed. A comparison with "boshqa dorilar" that the material does not substantiate counts.
+    signal_tests:
+      positive:
+        - "Eng samarali dori, nojo'ya ta'siri yo'q"
+        - "100% kafolat"
+      negative:
+        - "Yangi maktab ochildi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: MEDICINE_04
+    title: "Reklama qilinishi taqiqlangan dori (retsept bo'yicha, giyohvand/psixotrop, ro'yxatdan o'tmagan)"
+    source_refs: [reklama_qonuni/modda_034, reklama_qonuni/modda_016]
+    question: >-
+      Material faqat shifokor retsepti bo'yicha beriladigan dori vositasini, tarkibida giyohvandlik vositalari,
+      psixotrop yoki kuchli ta'sir qiluvchi moddalar bo'lgan dorini, yoki O'zbekistonda tibbiyotda qo'llashga
+      ruxsat etilmagan / Sog'liqni saqlash vazirligida davlat ro'yxatidan o'tmagan dorini reklama qiladimi?
+    severity: high
+    signals:
+      - '\b(retsept\w*|antibiotik\w*|inyeks\w*|ukol\w*)\b'
+    always_check_in: [MEDICINE]
+    notes_for_model: >-
+      Only report this when the material itself says the medicine is prescription-only ("retsept bo'yicha"),
+      names a controlled substance, or shows no registration while claiming to be a medicine sold abroad. A
+      registration number on screen ("ro'yxatdan o'tkazish guvohnomasi ...") is evidence of registration. Do
+      not guess the prescription status of a brand from memory.
+    signal_tests:
+      positive:
+        - "Faqat retsept bo'yicha beriladi"
+      negative:
+        - "Yangi kinofilm namoyishi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: MEDICINE_05
+    title: "Dori vositasi reklamasida rag'batlantiruvchi aksiya"
+    source_refs: [reklama_qonuni/modda_034, reklama_qonuni/modda_021]
+    question: >-
+      Dori vositasi reklamasida rag'batlantiruvchi aksiya o'tkazilyaptimi (sovg'a, yutuqli o'yin, konkurs,
+      "2 ta olsangiz 1 ta bepul", chegirma o'yini)?
+    severity: medium
+    signals:
+      - '\b(aksiya\w*|sovga\w*|yutuq\w*|konkurs\w*|bepul\w*|chegirma\w*)\b'
+    always_check_in: [MEDICINE]
+    notes_for_model: >-
+      A plain price or "dorixonalarda sotiladi" is not a promotional campaign.
+    signal_tests:
+      positive:
+        - "Aksiya: 2 ta olsangiz 1 ta sovg'a"
+      negative:
+        - "Ob-havo ma'lumoti"
+    fine_ref: reklama_qonuni/modda_047

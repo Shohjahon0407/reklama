@@ -1,0 +1,77 @@
+# Shubhali investitsiya sxemalari: depozit, referal, signal sxemalari va xavfli platformalar. Draft rules
+# written from knowledge/sources (lex.uz, "Reklama to'g'risida"gi Qonun 42-modda); to be reviewed by a lawyer.
+# The category block must be identical in every file of rules/fraud_invest/.
+category:
+  code: FRAUD_INVEST
+  title: "Shubhali investitsiya va mablag' jalb qilish sxemalari"
+  description_for_model: >-
+    Offers that collect money from the public with promised income outside licensed financial institutions:
+    crypto "pick"/faucet and mining sites, HYIP and "investment" platforms, deposit plus referral bonus
+    programmes, paid trading or betting "signals", VIP groups, income bots, posts like "oyiga 1000$ daromad"
+    with a referral link. Licensed bank, broker or insurance products belong to FINANCE.
+
+rules:
+  - id: FRAUD_INVEST_03
+    title: "Depozit, referal yoki signal sxemasi sarmoya yo'qotilishi haqida ogohlantirishsiz reklama qilingan"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material odamlarni pul kiritishga (depozit, "1 marta depozit", to'lov evaziga VIP yoki signal guruhi,
+      bot yoki platformaga mablag' qo'yish) yoki referal havola orqali do'stlarini jalb qilishga chaqiradimi,
+      va agar shunday bo'lsa, unda bu xizmatdan foydalanish sarmoyaning yo'qotilishiga olib kelishi mumkinligi
+      haqida ogohlantirish bormi?
+    severity: medium
+    signals:
+      - '\bdepozit\w*'
+      - '\b(referal|refaral|referral|referaln)\w*'
+      - '\bdost\w* (\w+ )?taklif\w*|\bpriglas\w* (\w+ )?drug\w*'
+      - '\b(vip|signal\w*) (guruh|kanal|signal|obuna|gruppa|klub)\w*'
+      - '\bbot beriladi\b|\bbot orqali (pul|daromad|daromat)\w*'
+      - '\b(investitsiya|invest)\w* (qiling|qilib|kiriting|kiritib)\b'
+    features: [ref_link, risky_domain]
+    always_check_in: [FRAUD_INVEST]
+    notes_for_model: >-
+      Article 42 (last part) requires advertising of services that attract money from the public (bank
+      deposits excepted) to warn that using the service may lead to a loss of the investment. Referral posts
+      ("mening havolam orqali ro'yxatdan o'ting", a link with ref=...) that recruit people into a platform where
+      they deposit money advertise that platform. If the post carries such a warning, put the rule into
+      no_violation_rules. Bank deposits of licensed banks are excepted.
+    signal_tests:
+      positive:
+        - "1 marta depozit qilasiz va har kuni pul yechasiz"
+        - "Referal havolam orqali ro'yxatdan o'ting"
+        - "Do'stingizni taklif qiling va bonus oling"
+        - "VIP signal guruhiga qo'shiling"
+      negative:
+        - "Futbol bo'yicha signal o'yini bo'lib o'tdi"
+        - "Toshkentda yangi bog' ochildi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: FRAUD_INVEST_04
+    title: "Litsenziyasi ko'rsatilmagan platforma orqali aholi mablag'larini jalb qilish reklamasi"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material aholi mablag'larini jalb etish bilan bog'liq xizmatni (kripto "pick"/faucet sayt, mayning,
+      HYIP, investitsiya platformasi, pul ishlash boti) reklama qiladimi, va bunday faoliyatni amalga oshirish
+      huquqini tasdiqlovchi litsenziya yoki ruxsatnoma ko'rsatilganmi?
+    severity: medium
+    signals:
+      - '\b(tronpick|suipick|bitpick|bchpick|lbxinfo|dogepick|litepick|polpick|tonpick|solpick|binpick)\b'
+      - '\b(kripto|kripta|crypto|trx|tron|usdt|doge|bnb|ltc)\w* (\w+ ){0,3}(ishlab|daromad|daromat|foyda|tekin|bepul)\w*'
+      - '\b(mayning|majning|mining|hyip|faucet)\b'
+    features: [risky_domain]
+    always_check_in: []
+    notes_for_model: >-
+      Article 42 (first part) allows advertising services that attract money from the public only when the
+      advertiser holds the licence or permit for that activity. Sites listed among the automatic facts as risky
+      domains are crypto faucet / HYIP platforms observed in collected posts; being on that list is a reason
+      to look closely, not proof. A missing licence number in a post is a signal, not proof: keep the
+      confidence moderate unless the post clearly asks people to put money in.
+    signal_tests:
+      positive:
+        - "tronpick.io saytida TRX ishlab oling"
+        - "Kripto mayning orqali passiv pul"
+        - "USDT tekin yig'ish sayti"
+      negative:
+        - "Oltin qazib olish sanoati haqida maqola"
+        - "Bugun havo ochiq"
+    fine_ref: reklama_qonuni/modda_047

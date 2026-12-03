@@ -1,0 +1,26 @@
+name: umra_operators
+title: “Umra” tadbirlarini tashkil etish va o'tkazish litsenziyasiga ega tadbirkorlik subyektlari
+source_url: https://gov.uz/oz/religions/pages/umra-tadbirlarini-tashkil-etish-va-otkazish-faoliyati-uchun-litsenziyaga-ega-bolgan-tadbirkorlik-subyektlari-royxati
+source_page: https://gov.uz/oz/religions/pages/umra-tadbirlarini-tashkil-etish-va-otkazish-faoliyati-uchun-litsenziyaga-ega-bolgan-tadbirkorlik-subyektlari-royxati
+fetched_at: '2026-12-02T05:13:59+00:00'
+row_count: 14
+sha256: 95da1cfed86f89d1c5b197ed196ac962966a1df868126dfef22c79c5a16557c5
+raw_sha256: d1e54a42625077642222fcf5845bdbcacb763d0722456238b60d38d55acc16ed
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 'sahifada ''Oxirgi yangilanish'': 2026-10-29 15:17:44'
+- 'filiallar: 24'
+- 'sahifada STIR, litsenziya raqami va muddati yo''q: moslik telefon va nom bo''yicha'
+publisher: gov.uz (Din ishlari bo'yicha qo'mita)
+services:
+- umra
+as_of: '2026-10-29 15:17:44'
+raw_files:
+- url: https://gov.uz/oz/religions/pages/umra-tadbirlarini-tashkil-etish-va-otkazish-faoliyati-uchun-litsenziyaga-ega-bolgan-tadbirkorlik-subyektlari-royxati
+  final_url: https://gov.uz/oz/religions/pages/umra-tadbirlarini-tashkil-etish-va-otkazish-faoliyati-uchun-litsenziyaga-ega-bolgan-tadbirkorlik-subyektlari-royxati
+  file: registry_cache/umra_operators/20261202T051359Z.html
+  sha256: d1e54a42625077642222fcf5845bdbcacb763d0722456238b60d38d55acc16ed
+  bytes: 187259
+  fetched_at: '2026-12-02T05:13:59+00:00'

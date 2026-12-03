@@ -1,0 +1,25 @@
+name: crypto_providers
+title: Kripto-aktivlar aylanmasi sohasidagi xizmat provayderlari litsenziyalari elektron reyestri
+source_url: https://napp.uz/oz/pages/erlsp
+source_page: https://napp.uz/oz/pages/erlsp
+fetched_at: '2026-12-02T05:15:47+00:00'
+row_count: 35
+sha256: c5f927762a515a41d01f7571c7cd14fda16ac8a8a5368c67d8baf3b68709d973
+raw_sha256: ecfdcd2ca05fec366852fb127b90279256c46810976d36ea904da6c2a1cd71c8
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 'holatlar: active 18, expired 9, suspended 5, terminated 3'
+- domenlar litsenziatning elektron pochtasidan (veb-sayt ustuni yo'q)
+publisher: napp.uz (Istiqbolli loyihalar milliy agentligi)
+services:
+- crypto
+as_of: null
+raw_files:
+- url: https://napp.uz/oz/pages/erlsp
+  final_url: https://napp.uz/oz/pages/erlsp
+  file: registry_cache/crypto_providers/20261202T051547Z.html
+  sha256: ecfdcd2ca05fec366852fb127b90279256c46810976d36ea904da6c2a1cd71c8
+  bytes: 231782
+  fetched_at: '2026-12-02T05:15:47+00:00'

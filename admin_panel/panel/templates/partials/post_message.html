@@ -1,0 +1,130 @@
+{% macro attachment(m, media, detail) %}
+  {% set cover = thumb_for(media, m.position) if m.type == 'video' else none %}
+  {% if m.type == 'image' and m.url %}
+  <a class="message-image" href="{{ m.url }}" target="_blank" rel="noopener noreferrer">
+    <img src="{{ m.url }}" alt="{{ 'Stiker' if m.kind == 'sticker' else 'Post rasmi' }}" loading="lazy"
+         {% if m.width and m.height %} width="{{ m.width }}" height="{{ m.height }}"{% endif %}>
+  </a>
+  {% elif m.type == 'video' and m.url %}
+  <video controls playsinline preload="{{ 'metadata' if detail else 'none' }}" src="{{ m.url }}"{% if cover %} poster="{{ cover.url }}"{% endif %}></video>
+  {% elif m.type == 'audio' and m.url %}
+  <audio controls preload="none" src="{{ m.url }}"></audio>
+  {% else %}
+  {% if cover %}
+  <a class="message-image" href="{{ cover.url }}" target="_blank" rel="noopener noreferrer"><img src="{{ cover.url }}" alt="Video muqovasi" loading="lazy"></a>
+  {% endif %}
+  <div class="message-attachment">
+    <span class="badge {{ 'err' if m.status in ('failed', 'skipped_unsafe') else 'warn' }}">
+      {%- if m.missing -%}fayl bu demo nusxada yo'q
+      {%- elif m.type == 'document' -%}{{ 'xavfli fayl' if m.status == 'skipped_unsafe' else 'hujjat' }}
+      {%- else -%}{{ 'Video' if m.type == 'video' else ('Rasm' if m.type == 'image' else 'Media') }} · {{ m.status|label('media_status') }}
+      {%- endif -%}
+    </span>
+    {% if m.type == 'document' and m.url and m.mime == 'application/pdf' %}
+    <a href="{{ m.url }}" target="_blank" rel="noopener noreferrer">PDFni ochish ↗</a>
+    {% elif m.type == 'video' and m.status == 'deferred' and not m.downloadable %}
+    <span>Faqat Telegram ilovasida</span>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro message(post, content, detail=false) %}
+{% set meta = content.raw_meta %}
+{% set rich_text = content.text_html|clean_html %}
+{% set title = post.channel_title or post.channel or post.external_ref %}
+{% set preview = meta.get('link_preview') %}
+{% set reply = meta.get('reply_to') %}
+{% set poll = meta.get('poll') %}
+{% set attachments = post.media|rejectattr('kind', 'equalto', 'video_thumb')|selectattr('thumb_of_position', 'none')|list %}
+{% if preview is mapping %}{% set attachments = attachments|rejectattr('kind', 'equalto', 'link_preview_image')|list %}{% endif %}
+<div class="post-message">
+  <header class="message-header">
+    <span class="channel-avatar" aria-hidden="true">{{ title[:1]|upper }}</span>
+    <div class="message-sender">
+      {% if post.channel %}
+      <a href="/feed{{ query({}, channel=post.channel) }}">{{ title }}</a>
+      <span class="muted">@{{ post.channel }}</span>
+      {% else %}<strong>{{ title }}</strong>{% endif %}
+    </div>
+    {% if post.deleted_at %}<span class="badge err" title="{{ DELETED_BADGE }}">o'chirilgan</span>{% endif %}
+  </header>
+
+  <div class="message-content"{% if detail and post.media %} id="post-media"{% endif %}>
+    {% if content.forwarded_from %}
+    <div class="message-forward">
+      Ulashilgan · {% set url = meta.get('forwarded_from_url')|safe_url %}
+      {% if url != '#' %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ content.forwarded_from }}</a>{% else %}{{ content.forwarded_from }}{% endif %}
+    </div>
+    {% endif %}
+    {% if reply is mapping and (reply.get('author') or reply.get('text')) %}
+    <div class="message-context">
+      {% set url = reply.get('url')|safe_url %}
+      {% if url != '#' %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ reply.get('author') or 'Javob berilgan xabar' }}</a>
+      {% else %}<strong>{{ reply.get('author') or 'Javob berilgan xabar' }}</strong>{% endif %}
+      {% if reply.get('text') %}<div class="message-excerpt">{{ reply.text }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if attachments %}
+    <div class="message-gallery{{ ' has-album' if attachments|length > 1 else '' }}">
+      {% for m in attachments %}<div>{{ attachment(m, post.media, detail) }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if rich_text %}<div class="message-copy">{{ rich_text }}</div>
+    {% elif content.text %}<div class="message-copy is-plain">{{ content.text }}</div>
+    {% elif not post.media and not preview and not poll %}<p class="muted">Post matnsiz.</p>{% endif %}
+
+    {% if preview is mapping %}
+    {% set url = preview.get('url')|safe_url %}
+    {% set photo = post.media|selectattr('kind', 'equalto', 'link_preview_image')|selectattr('url')|first|default(none) %}
+    {% if photo or preview.get('site_name') or preview.get('title') or preview.get('description') or url != '#' %}
+    <div class="message-context message-preview">
+      {% if photo %}<img src="{{ photo.url }}" alt="" loading="lazy">{% endif %}
+      <div>
+        {% if preview.get('site_name') %}<div class="muted">{{ preview.site_name }}</div>{% endif %}
+        {% if url != '#' %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ preview.get('title') or preview.get('url') }} ↗</a>
+        {% elif preview.get('title') %}<strong>{{ preview.title }}</strong>{% endif %}
+        {% if preview.get('description') %}<div class="message-excerpt">{{ preview.description }}</div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if poll is mapping and (poll.get('question') or poll.get('options')) %}
+    <div class="message-context">
+      <strong>{{ poll.get('question') or "So'rovnoma" }}</strong>
+      {% if poll.get('type') %}<div class="muted">{{ poll.type }}</div>{% endif %}
+      {% if poll.get('options') %}
+      <ul class="message-poll">
+        {% for option in poll.options if option is mapping and option.get('text') %}
+        <li>{{ option.text }}{% if option.get('percent') %} <span class="muted">{{ option.percent }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if meta.get('buttons') %}
+    <div class="message-buttons">
+      {% for button in meta.buttons if button is mapping and (button.get('text') or button.get('url')) %}
+      {% set url = button.get('url')|safe_url %}
+      {% if url != '#' %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ button.get('text') or button.get('url') }} <span aria-hidden="true">↗</span></a>
+      {% else %}<span>{{ button.get('text') or 'Tugma' }}</span>{% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <footer class="message-footer">
+    <span class="message-facts">
+      {% if content.author_signature %}<span>{{ content.author_signature }}</span>{% endif %}
+      {% if post.views is not none %}<span>{{ post.views|num }} ko'rish</span>{% endif %}
+      {% if post.is_edited or meta.get('tg_edited') %}<span>tahrirlangan</span>{% endif %}
+      {% if post.posted_at %}<time datetime="{{ post.posted_at.isoformat() }}" title="Toshkent vaqti">{{ post.posted_at|tk }}</time>{% endif %}
+    </span>
+    {% if not detail %}<a class="message-detail" href="/items/{{ post.id }}">Tafsilotlar <span aria-hidden="true">→</span></a>{% endif %}
+  </footer>
+</div>
+{% endmacro %}

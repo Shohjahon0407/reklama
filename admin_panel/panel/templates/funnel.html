@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Voronka{% endblock %}
+{% macro edges(x) %}
+<details><summary class="small">{{ x.edges }} ta bog'lanish: {% for k in x.kinds %}{{ k|label('edge_kind') }}{% if not loop.last %}, {% endif %}{% endfor %}</summary>
+<table class="compact"><tbody>
+{% for e in x.edge_list %}
+<tr><td class="nowrap">@{{ e.src_username }}</td><td>{{ e.kind|label('edge_kind') }} × {{ e.count }}</td><td class="small muted">{{ e.last_seen|tk }}</td>
+  <td class="small">{% for url in e.evidence %}<a href="{{ url|safe_url }}" target="_blank" rel="noopener noreferrer">post ↗</a>{% if not loop.last %} {% endif %}{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table></details>
+{% endmacro %}
+{% macro counter(x) %}{% if x.counter is not none %}{{ x.counter|num }}{% if x.counter_kind %} <span class="muted small">{{ x.counter_kind }}</span>{% endif %}{% else %}—{% endif %}{% endmacro %}
+{% block content %}
+<h2>Voronka: kuzatilayotgan kanallar qayerga olib boradi</h2>
+<p class="muted">Ball = Σ (bog'lanishlar soni × manba kanal xavfi), <code>python -m yadro suggest-channels</code> bilan bir xil.
+  "≈" — manba kanalda oxirgi {{ data.window_days or '—' }} kunda tahlil yo'q, xavf triage signallari bo'yicha taxmin qilingan.
+  Hech narsa avtomatik qo'shilmaydi. <a href="/api/funnel">JSON</a></p>
+{% if not data.core.available %}<p class="muted">{{ data.core.message }}</p>
+{% elif not data.available %}<p class="muted">{{ data.message }}</p>
+{% else %}
+{% if data.message %}<p class="warn-text">{{ data.message }}</p>{% endif %}
+<div id="action-msg"></div>
+
+<h3>Kuzatuvga nomzod kanallar ({{ data.totals.get('channels', 0) }})</h3>
+{% if data.channels %}
+<div class="scroll">
+<table class="compact striped">
+<thead><tr><th>#</th><th>Kanal</th><th class="num">Obunachi</th><th class="num">Ball</th><th class="num">Signalli post</th><th>Kimdan</th><th>Toifa (taxmin)</th><th></th></tr></thead>
+<tbody>
+{% for x in data.channels %}
+<tr>
+  <td>{{ loop.index }}</td>
+  <td><a href="https://t.me/{{ x.ref|urlencode }}" target="_blank" rel="noopener noreferrer">@{{ x.ref }}</a>
+    {% if x.title %}<br><span class="small">{{ x.title }}</span>{% endif %}
+    {% if x.precedent %}<br><span class="badge err" title="{{ x.precedent.get('name') or '' }}">⚑ ilgari jarimaga tortilgan</span>{% endif %}
+    {% if x.probe_status and x.probe_status != 'ok' %}<span class="badge">{{ x.probe_status|label('probe_status') }}</span>{% endif %}
+    {% if x.scope %}<span class="badge">{{ x.scope|label('scope') }}</span>{% endif %}</td>
+  <td class="num">{{ counter(x) }}</td>
+  <td class="num">{{ '≈' if x.estimated else '' }}{{ '%.2f'|format(x.score) }}</td>
+  <td class="num">{{ x.signal_posts|num }}</td>
+  <td class="small">{% for s in x.sources %}@{{ s }}{% if not loop.last %}, {% endif %}{% endfor %}{{ edges(x) }}</td>
+  <td>{{ x.category_hint or '—' }}</td>
+  <td>{% if not settings.read_only %}
+    <form class="inline-form" hx-post="/actions/channels" hx-target="#action-msg" hx-include="#operator"
+          hx-confirm="@{{ x.ref }} kuzatuv ro'yxatiga qo'shilsinmi? (avval t.me da tekshiriladi)">
+      <input type="hidden" name="username" value="{{ x.ref }}">
+      <input type="hidden" name="category" value="{{ x.category_hint or '' }}">
+      <select name="tier" required aria-label="daraja" style="padding:.1rem .3rem;font-size:.75rem;margin:0;width:auto">
+        <option value="">daraja</option><option value="high">high</option><option value="control">control</option><option value="off">off</option></select>
+      <button type="submit" class="outline" style="padding:.15rem .5rem;font-size:.75rem">qo'shish</button>
+    </form>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table>
+</div>
+{% else %}<p class="muted">Nomzod yo'q.</p>{% endif %}
+
+{% if data.rejected %}
+<h3>Shartlarga mos emas ({{ data.totals.get('rejected', 0) }})</h3>
+<p class="muted small">Nomzod: kanal, auditoriyasi O'zbekiston (scope uz) va veb-ko'rinishida kamida bitta signalli post. Bular tavsiya qilinmaydi.</p>
+<table class="compact"><tbody>
+{% for x in data.rejected %}<tr><td>@{{ x.ref }}{% if x.precedent %} <span class="badge err">⚑</span>{% endif %}</td><td class="small">{{ x.title or '' }}</td><td class="num">{{ '≈' if x.estimated else '' }}{{ '%.2f'|format(x.score) }}</td><td class="small">{% for s in x.sources %}@{{ s }} {% endfor %}</td><td class="small muted">{{ x.problem }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+
+{% if data.unknown %}
+<h3>Hali tekshirilmagan nomlar ({{ data.totals.get('unknown', 0) }})</h3>
+<p class="muted small">Turi noma'lum (kanal, guruh, shaxs yoki bot): <code>python -m yadro suggest-channels --probe</code> yoki <code>funnel probe</code>.</p>
+<p class="small">{% for x in data.unknown %}@{{ x.ref }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+
+{% if data.watched %}
+<h3>Allaqachon kuzatuvda ({{ data.totals.get('watched', 0) }})</h3>
+<table class="compact"><tbody>
+{% for x in data.watched %}<tr><td><a href="/feed?channel={{ x.ref|lower }}">@{{ x.ref }}</a></td><td class="small">{{ x.title or '' }}</td><td class="small">← {% for s in x.sources %}@{{ s }} {% endfor %}({% for k in x.kinds %}{{ k|label('edge_kind') }} {% endfor %})</td><td class="num">{{ '≈' if x.estimated else '' }}{{ '%.2f'|format(x.score) }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+
+<h3>Kontaktlar xaritasi ({{ data.totals.get('contacts', 0) }})</h3>
+<p class="muted small">Guruh, shaxs va botlar: kuzatuvga tavsiya qilinmaydi va parse qilinmaydi, faqat dalil sifatida.</p>
+{% if data.contacts %}
+<div class="scroll">
+<table class="compact striped">
+<thead><tr><th>Turi</th><th>Nom</th><th class="num">Soni</th><th>Kimdan</th></tr></thead>
+<tbody>
+{% for x in data.contacts %}
+<tr><td><span class="badge">{{ x.node_type|label('node_type') }}</span></td>
+  <td>@{{ x.ref }}{% if x.title %}<br><span class="small">{{ x.title }}</span>{% endif %}</td>
+  <td class="num">{{ counter(x) }}</td>
+  <td class="small">{% for s in x.sources %}@{{ s }}{% if not loop.last %}, {% endif %}{% endfor %}{{ edges(x) }}</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+{% else %}<p class="muted">Yo'q.</p>{% endif %}
+<p class="muted small">Jami tugunlar: {{ data.nodes_total }}.</p>
+{% endif %}
+{% endblock %}

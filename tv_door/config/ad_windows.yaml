@@ -1,0 +1,11 @@
+# Hand-written windows, in addition to the ones made from the EPG (`python -m tv windows --from-epg`).
+# date/start/end are Asia/Tashkent local time; end may be past midnight ("00:30" after "23:40").
+#   kind: manual     a break inside a programme (football half time, a block in a series)
+#   kind: full_hour  recorded in full and measured locally for the per-hour ad share (the recording itself never
+#                    goes to an LLM; its unique spots do, once each, like any other)
+# One window per hour: they are recorded in parallel (capture.parallel).
+windows:
+  - {channel: zortv, date: "2026-12-02", start: "20:00", end: "21:00", kind: full_hour,
+     note: "prime time: zich reklama; 27-modda soatlik ulush"}
+  - {channel: zortv, date: "2026-12-02", start: "21:00", end: "22:00", kind: full_hour,
+     note: "prime time: zich reklama; 27-modda soatlik ulush"}

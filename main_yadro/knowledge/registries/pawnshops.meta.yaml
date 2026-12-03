@@ -1,0 +1,66 @@
+name: pawnshops
+title: Lombardlar
+source_url: https://cbu.uz/uz/credit-organizations/pawn-shops/
+source_page: https://cbu.uz/uz/
+fetched_at: '2026-12-02T05:15:40+00:00'
+row_count: 91
+sha256: 5a326fe060d82f2836d1b9179851cbc4cfed176f242d4c5d91f616543ee2fdad
+raw_sha256: 0f77d2ee700622f0b2320282f8f4d82844a8241a0b5e36acda7975ca91ec6c10
+parser: yadro-registries/1
+verified: false
+todo: null
+notes:
+- 7 sahifa, 91 ta tashkilot
+publisher: cbu.uz (Markaziy bank)
+services:
+- lombard
+as_of: null
+raw_files:
+- url: https://cbu.uz/uz/
+  final_url: https://cbu.uz/uz/
+  file: registry_cache/pawnshops/20261202T051540Z.html
+  sha256: ac7c735cc09ceca68462c2f404ccaf6e0c8c3c97a57a1d351c9107688d09b52f
+  bytes: 427315
+  fetched_at: '2026-12-02T05:14:01+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/
+  file: registry_cache/pawnshops/20261202T051540Z.2.html
+  sha256: e28ba983720a73f833396ed0bd17f18e3a44bd843803a8616921d7bb409901f4
+  bytes: 221468
+  fetched_at: '2026-12-02T05:15:29+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=2
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=2
+  file: registry_cache/pawnshops/20261202T051540Z.3.html
+  sha256: a873818296375a174f217e37584e52f0c189bda87fe73be64df04286f2bf3c42
+  bytes: 221871
+  fetched_at: '2026-12-02T05:15:31+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=3
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=3
+  file: registry_cache/pawnshops/20261202T051540Z.4.html
+  sha256: 8d191cd91490a861b3fe19a6c9e1a4ae8f859b7db3039bf08f5fd8177c5f4dc4
+  bytes: 221905
+  fetched_at: '2026-12-02T05:15:33+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=4
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=4
+  file: registry_cache/pawnshops/20261202T051540Z.5.html
+  sha256: 664923b5b0c30c804917b27ee6767516425eea40c4a9955cce105b80a07a450b
+  bytes: 222066
+  fetched_at: '2026-12-02T05:15:35+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=5
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=5
+  file: registry_cache/pawnshops/20261202T051540Z.6.html
+  sha256: 576d53d6733b88932fc900f1db0f09091d1845f32bc1e2e865bb2c07d42c829a
+  bytes: 222035
+  fetched_at: '2026-12-02T05:15:36+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=6
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=6
+  file: registry_cache/pawnshops/20261202T051540Z.7.html
+  sha256: d783c945da504989dcff84a965fe6e4f14f6a8f864e38bd9c3ede14a0af05fcb
+  bytes: 222030
+  fetched_at: '2026-12-02T05:15:38+00:00'
+- url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=7
+  final_url: https://cbu.uz/uz/credit-organizations/pawn-shops/?PAGEN_1=7
+  file: registry_cache/pawnshops/20261202T051540Z.8.html
+  sha256: 9da89472fd35af88c982dfe8250dcd2776524add564b95e1e24ae0c0dcabd960
+  bytes: 208932
+  fetched_at: '2026-12-02T05:15:40+00:00'

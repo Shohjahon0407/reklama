@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Xarajat{% endblock %}
+{% block content %}
+<h2>Xarajat</h2>
+{% if not core.available %}
+<p class="muted">{{ core.message }}</p>
+{% else %}
+{% macro cost_table(rows, title, kind=None) %}
+<table class="compact striped">
+  <thead><tr><th>{{ title }}</th><th class="num">Chaqiruvlar</th><th class="num">Keshdan</th><th class="num">Kirish tokenlari</th><th class="num">Chiqish tokenlari</th><th class="num">Narx</th></tr></thead>
+  <tbody>
+  {% for x in rows %}
+  <tr><td>{{ x.key|label(kind) if kind else x.key }}</td><td class="num">{{ x.calls|num }}</td><td class="num">{{ x.cache_hits|num }}</td>
+    <td class="num">{{ x.tokens_in|num }}</td><td class="num">{{ x.tokens_out|num }}</td><td class="num">{{ x.cost_usd|usd(4) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Hali chaqiruv yo'q.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+<div class="cards">
+  <div class="card"><div class="k">Jami</div><div class="n">{{ data.total_usd|usd(4) }}</div><div class="k">{{ data.calls|num }} ta chaqiruv</div></div>
+  <div class="card"><div class="k">Bugun (Toshkent)</div><div class="n">{{ data.today_usd|usd(4) }}</div></div>
+  <div class="card"><div class="k">Bitta post tahlili (o'rtacha)</div><div class="n">{{ data.avg_per_analysis_usd|usd(5) }}</div><div class="k">{{ data.analyses|num }} ta joriy tahlil</div></div>
+  <div class="card"><div class="k">Reklama deb topilgan post tahlili (o'rtacha)</div><div class="n">{{ data.avg_per_ad_analysis_usd|usd(5) }}</div><div class="k">{{ data.ads|num }} ta reklama</div></div>
+  <div class="card"><div class="k">Bitta reklamani topish narxi</div><div class="n">{{ data.cost_per_found_ad_usd|usd(4) }}</div><div class="k">jami xarajat / reklamalar soni</div></div>
+</div>
+<div class="two">
+  <div><h3>Bosqich bo'yicha</h3>{{ cost_table(data.by_stage, "Bosqich", "api_stage") }}</div>
+  <div><h3>Model bo'yicha</h3>{{ cost_table(data.by_model, "Model") }}</div>
+</div>
+{% if data.runs %}
+<h3>Tahlil ishga tushishlari (oxirgi {{ data.runs|length }})</h3>
+<div class="scroll">
+<table class="compact striped">
+  <thead><tr><th>#</th><th>Turi</th><th>Boshlandi</th><th>Davomiylik</th><th class="num">Postlar</th><th class="num">Chaqiruvlar</th><th class="num">Kirish</th><th class="num">Chiqish</th><th class="num">Kesh</th><th class="num">Narx</th><th>Bosqichlar</th><th>Izoh</th></tr></thead>
+  <tbody>
+  {% for run in data.runs %}
+  <tr><td>{{ run.id }}</td><td>{{ run.trigger|label('trigger') }}</td><td class="nowrap">{{ run.started_at|tks }}</td>
+    <td>{% if run.finished_at and run.started_at %}{{ (run.finished_at - run.started_at).total_seconds()|dur }}{% else %}—{% endif %}</td>
+    <td class="num">{{ run.items|num }}</td><td class="num">{{ run.api_calls|num }}</td><td class="num">{{ run.tokens_in|num }}</td>
+    <td class="num">{{ run.tokens_out|num }}</td><td class="num">{{ run.cached_tokens|num }}</td><td class="num">{{ run.cost_usd|usd(4) }}</td>
+    <td class="small">{% for k, v in run.by_stage.items() %}{% set c = v.get('cost_usd') if v is mapping else v %}{{ k|label('api_stage') }}: {{ c|usd(4) if c is number else '—' }}{% if v is mapping and v.get('calls') is number %} ({{ v.get('calls')|num }}){% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</td>
+    <td class="small">{{ run.note or '' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+<div class="two">
+  <div><h3>Kunlar bo'yicha (Toshkent)</h3>{{ cost_table(data.by_day, "Kun") }}</div>
+  <div><h3>Tahlil turi bo'yicha</h3>{{ cost_table(data.by_trigger, "Turi", "trigger") }}
+    <p class="muted">"vision" bosqichi rasm OCR va video kadr tavsiflarini o'z ichiga oladi. Keshdan qaytgan chaqiruvlar $0 turadi.</p></div>
+</div>
+{% endif %}
+{% endblock %}

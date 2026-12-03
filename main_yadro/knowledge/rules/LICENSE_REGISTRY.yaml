@@ -1,0 +1,91 @@
+# Litsenziya va reyestr. These rules use registry facts (knowledge/registries/*.csv); with empty
+# registries the model can only say that nothing could be checked. Draft rules from knowledge/sources.
+category:
+  code: LICENSE_REGISTRY
+  title: "Litsenziya va reyestr talab qilinadigan xizmatlar"
+  description_for_model: >-
+    Services that need a licence or a registry entry: microfinance, pawnshops, insurance, investment and
+    brokerage, crypto exchanges; shared (off-plan) residential construction and new apartment complexes;
+    umrah/hajj and tour operators; training centres issuing certificates; medical services.
+
+rules:
+  - id: LICENSE_REGISTRY_01
+    title: "Litsenziya talab qilinadigan moliyaviy xizmatning litsenziyasi tasdiqlanmagan"
+    source_refs: [reklama_qonuni/modda_042]
+    question: >-
+      Material litsenziya talab qilinadigan moliyaviy, sug'urta yoki mablag' jalb etish xizmatini (mikromoliya,
+      lombard, sug'urta, investitsiya, broker, kripto birja) reklama qiladimi, va FACTS dagi reyestr natijasiga
+      ko'ra reklama beruvchining litsenziyasi topilmadimi?
+    severity: high
+    uses_registry: true
+    signals:
+      - '\b(mikromoliya\w*|mikroqarz\w*|mikrozaym\w*|mikrokredit\w*|lombard\w*)'
+      - '\b(sugurta\w*|strax\w*|insurance)\b'
+      - '\b(broker\w*|forex|kripto ?birja\w*|birja\w*|p2p)\b'
+      - '\b(qarz|kredit|zaym\w*|dengi v dolg) (beramiz|beriladi|vidaem|vydaem)'
+    always_check_in: [LICENSE_REGISTRY]
+    notes_for_model: >-
+      Article 42 allows advertising such services only when the licence exists. You cannot know that from the
+      material alone: rely on FACTS. If FACTS say the registry was not checked or are empty, put this rule into
+      no_violation_rules. A company name "not found" may simply be written differently; keep confidence at or
+      below 0.5 unless the STIR or licence number itself was not found.
+    signal_tests:
+      positive:
+        - "Mikroqarz 5 mln so'mgacha"
+        - "Lombard: oltin garovi ostida qarz beramiz"
+      negative:
+        - "Yangi do'kon ochildi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: LICENSE_REGISTRY_02
+    title: "Elektron ro'yxatga kiritilmagan qurilish majmuasi reklamasi"
+    source_refs: [pq_4732/band_002]
+    question: >-
+      Material ulush kiritish asosida qurilayotgan (qurilish bitmagan) ko'p kvartirali uy yoki turar-joy
+      majmuasini reklama qiladimi, va FACTS dagi quruvchilar reyestri natijasiga ko'ra quruvchi yoki majmua
+      Elektron ro'yxatda topilmadimi?
+    severity: high
+    uses_registry: true
+    signals:
+      - '\b(ulushli|ulush kiritish\w*|ulushdor\w*)\b'
+      - '\b(turar ?joy majmua\w*|zhk|jk|jiloy kompleks\w*|zhiloy kompleks\w*)\b'
+      - '\b(novostroyk\w*|dolev\w*|qurilayotgan uy\w*|yangi uylar?\w*)\b'
+      - '\b(kvartira\w*|kvartir\w*|xonadon\w*)\b.{0,60}\b(sotiladi|sotuvda|bron|boshlangich tolov|pervonachaln\w*|ipoteka\w*|nasiya\w*|rassrochk\w*)'
+    always_check_in: [LICENSE_REGISTRY]
+    notes_for_model: >-
+      Resolution PQ-4732, point 2: advertising of construction complexes not included in the Electronic
+      register (of builders raising funds for shared construction) is prohibited. Resale of finished apartments
+      is not covered. Decide from FACTS; with no registry facts put the rule into no_violation_rules.
+    signal_tests:
+      positive:
+        - "Yangi turar-joy majmuasi: kvartiralar 20% boshlang'ich to'lov bilan"
+        - "ЖК Квартал: старт продаж квартир в рассрочку"
+      negative:
+        - "Uy-joy kommunal xizmatlari tariflari o'zgardi"
+    fine_ref: reklama_qonuni/modda_047
+
+  - id: LICENSE_REGISTRY_03
+    title: "Litsenziya yoki ruxsatnoma talab qilinadigan xizmat litsenziyasi tasdiqlanmagan"
+    source_refs: [reklama_qonuni/modda_016]
+    question: >-
+      Material litsenziya, sertifikat yoki maxsus ruxsatnoma talab qilinadigan tovar yoki xizmatni (umra/haj va
+      turoperator xizmatlari, sertifikat beruvchi o'quv markazlari, tibbiy xizmatlar) reklama qiladimi, va FACTS
+      ga ko'ra tegishli litsenziya topilmadimi?
+    severity: medium
+    uses_registry: true
+    signals:
+      - '\b(umra|umrah|hajj?|ziyorat\w*)\b'
+      - '\b(turpaket\w*|tur paket\w*|turoperator\w*|turagentlik\w*)'
+      - '\b(oquv markaz\w*|oquv kurs\w*|sertifikat beriladi|diplom beriladi)'
+      - '\b(klinika\w*|stomatolog\w*|tibbiy xizmat\w*)'
+    always_check_in: [LICENSE_REGISTRY]
+    notes_for_model: >-
+      Article 16 forbids advertising goods without the required certificates, licences or special permits.
+      Decide from FACTS; with no registry facts put the rule into no_violation_rules.
+    signal_tests:
+      positive:
+        - "Umra ziyorati 2027: joylar cheklangan"
+        - "O'quv markazimizda IELTS kurslari, sertifikat beriladi"
+      negative:
+        - "Valyuta kursi o'zgarmadi"
+    fine_ref: reklama_qonuni/modda_047

@@ -1,0 +1,65 @@
+# Relative paths are resolved against telegram_channels_door/, not the current directory.
+# DOOR1_DATA_DIR overrides data_dir; DOOR1_DATABASE_URL overrides database_url;
+# DOOR1_SETTINGS points to a different settings file.
+data_dir: ../main_yadro/door1_data
+
+# Empty means SQLite at <data_dir>/door1.db. Example for later:
+# database_url: postgresql+psycopg://user:pass@localhost/door1
+database_url:
+
+user_agent: "door1-telegram-parser/0.1 (ad compliance research; public channel previews only)"
+
+http:
+  timeout_sec: 30
+  max_concurrency: 3
+  max_retries: 5
+  backoff_base_sec: 2
+  backoff_max_sec: 120
+
+delays:
+  between_channels_sec: [2, 5]
+  between_pages_sec: [1, 2.5]
+
+# First run of a channel (last_post_id is empty): stop at whichever limit is hit first.
+backfill:
+  max_posts: 150
+  max_days: 14
+
+# `python -m parser backfill <username>` limits (CLI flags override these).
+deep_backfill:
+  max_posts: 3000
+  max_days: 365
+
+media:
+  download: true
+  max_mb: 50          # images and other files
+  timeout_sec: 60     # per file, retries included
+  min_free_gb: 10     # below this free space media downloads stop (text and snapshots continue)
+
+# Videos are not downloaded while posts are collected: they go to a queue that is worked
+# after all channels of a cycle are done, within budget_minutes. Leftovers wait for the next cycle.
+videos:
+  max_mb: 20          # bigger: link + cover only, status "deferred"
+  timeout_sec: 300
+  max_attempts: 2
+  budget_minutes: 10
+
+daemon:
+  interval_minutes: 15
+
+# Channel tiers (channels.yaml `tier:`; a channel without one is off):
+#   high     every cycle; text, images and videos (up to videos.max_mb)
+#   control  only when its last fetch is older than control_interval_hours; text and images, no videos
+#   off      not collected at all: no request of any kind goes to the channel
+tiers:
+  control_interval_hours: 6
+
+# `python -m parser check-deleted`: posts the core rated high/medium are looked up once a day at
+# t.me/<channel>/<id>?embed=1; a missing one gets items.deleted_at (snapshots and media are kept).
+deleted:
+  interval_sec: 3     # between requests
+  max_per_run: 100    # look-ups per run
+  recheck_hours: 24   # checked more recently -> skipped (unless --force)
+  max_consecutive_errors: 3   # HTTP/network failures in a row end the run; the rest waits for the next one
+
+log_level: INFO

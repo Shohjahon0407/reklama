@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ digest_name }}{% endblock %}
+{% block content %}
+<h2>{{ digest_name }}</h2>
+<p class="small"><a href="/digests">← digest va hisobotlar</a></p>
+<pre class="raw report">{{ text }}</pre>
+{% endblock %}

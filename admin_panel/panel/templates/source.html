@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ source.ref }}{% endblock %}
+{% block content %}
+{% if just_verified %}<div class="action-msg ok">{{ just_verified.label }} tasdiqlandi.{% if not source.verified %} Keyingi tasdiqlanmagan manba:{% endif %}</div>{% endif %}
+<p class="small"><a href="/sources">← barcha manbalar</a> · {{ position }}/{{ count }}
+  {% if prev_ref %} · <a href="/sources/{{ prev_ref }}">← oldingi</a>{% endif %}
+  {% if next_ref %} · <a href="/sources/{{ next_ref }}">keyingi →</a>{% endif %}</p>
+<h2>{{ source.label }}</h2>
+<p>
+  {% if source.url %}<a href="{{ source.url|safe_url }}" target="_blank" rel="noopener noreferrer" role="button">lex.uz da ochish (yangi oynada) ↗</a>{% endif %}
+  {% if source.verified %}<span class="badge ok">tasdiqlangan: {{ source.verified_by or '—' }}, {{ source.verified_at or '' }}</span>
+  {% else %}<span class="badge warn">tasdiqlanmagan</span>{% endif %}
+</p>
+<div class="verify-grid">
+  <div>
+    <h4>Saqlangan modda matni</h4>
+    <div class="source-text">{{ source.text or '(matn yo\'q)' }}</div>
+  </div>
+  <div>
+    <h4>Ma'lumotlar</h4>
+    <table class="compact"><tbody>
+      <tr><th>Hujjat</th><td>{{ source.document or '—' }}</td></tr>
+      <tr><th>Modda</th><td>{{ source.article or '—' }}{% if source.title %} — {{ source.title }}{% endif %}</td></tr>
+      <tr><th>Tahrir tekshirilgan</th><td>{{ source.edition_checked_at or '—' }}</td></tr>
+      <tr><th>Yuklab olingan</th><td>{{ source.fetched_at or '—' }}</td></tr>
+      <tr><th>Fayl</th><td class="small"><code>{{ source.file }}</code></td></tr>
+      <tr><th>Matn hashi</th><td>{% if source.text_sha256_ok is none %}yozilmagan{% elif source.text_sha256_ok %}<span class="badge ok">mos</span>{% else %}<span class="badge err">mos emas: matn yuklab olingandan keyin o'zgartirilgan</span>{% endif %}</td></tr>
+      <tr><th>Qoidalar</th><td>{% for r in source.used_by %}<a href="/rules#{{ r }}">{{ r }}</a>{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</td></tr>
+    </tbody></table>
+    {% if source.edition_notes %}
+    <h4>Tahrir izohlari (lex.uz)</h4>
+    <ul class="small">{% for n in source.edition_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if source.error %}<p class="warn-text small">Fayl xatosi: {{ source.error }}</p>{% endif %}
+  </div>
+</div>
+<hr>
+{% if settings.read_only %}
+<p class="muted">DEMO nusxa: tasdiqlash o'chirilgan.</p>
+{% elif source.verified %}
+<p>Bu manba allaqachon tasdiqlangan.{% if next_unverified %} <a href="/sources/{{ next_unverified }}">Keyingi tasdiqlanmagan →</a>{% endif %}</p>
+{% elif source.error %}
+<p class="warn-text">Fayl xato: avval YAML faylni tuzating, keyin tasdiqlang.</p>
+{% elif source.is_todo %}
+<p class="warn-text">Matn hali yuklanmagan (TODO): avval <code>python -m yadro sources fetch</code> yoki qo'lda to'ldiring.</p>
+{% else %}
+<form hx-post="/actions/sources/{{ source.ref }}/verify" hx-target="#action-msg" hx-include="#operator"
+      hx-confirm="Saqlangan matnni lex.uz dagi rasmiy matn bilan solishtirdim va u mos — tasdiqlaysizmi?">
+  <p class="small">Yuqoridagi matnni lex.uz dagi rasmiy matn bilan solishtiring. Tugma YAML faylda faqat
+    <code>verified: true</code>, <code>verified_at</code> va <code>verified_by</code> ni yozadi; ism yuqoridagi maydondan olinadi.</p>
+  <button type="submit">Tasdiqlayman</button>
+</form>
+{% endif %}
+<div id="action-msg"></div>
+{% endblock %}

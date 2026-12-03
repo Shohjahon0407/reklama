@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Digest va hisobotlar{% endblock %}
+{% block content %}
+<h2>Digestlar</h2>
+<p class="muted">Yadro yozgan xulosalar (<code>python -m yadro digest</code>, <code>core_data/digests/</code>). HTML ko'rinish skriptsiz,
+  alohida ochiladi. <a href="/api/digests">JSON</a></p>
+{% if digests %}
+<table class="compact striped"><thead><tr><th>Fayl</th><th>Vaqt</th><th>Format</th><th class="num">Hajm</th></tr></thead><tbody>
+{% for d in digests %}
+<tr><td><a href="/digests/{{ d.name }}"{% if d.kind == 'html' %} target="_blank" rel="noopener"{% endif %}>{{ d.name }}</a></td><td>{{ d.at|tk }}</td><td>{{ d.kind }}</td><td class="num">{{ d.size_bytes|filesize }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">Hali digest yo'q.</p>{% endif %}
+
+<h2>Kanal hisobotlari</h2>
+<p class="muted">Kanal darajalari bo'yicha hisobot (<code>core_data/reports/channel_report_*.md</code>). <a href="/api/reports">JSON</a></p>
+{% if reports %}
+<table class="compact striped"><thead><tr><th>Fayl</th><th>Vaqt</th><th class="num">Hajm</th></tr></thead><tbody>
+{% for d in reports %}<tr><td><a href="/reports/{{ d.name }}">{{ d.name }}</a></td><td>{{ d.at|tk }}</td><td class="num">{{ d.size_bytes|filesize }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">Hali hisobot yo'q.</p>{% endif %}
+{% endblock %}

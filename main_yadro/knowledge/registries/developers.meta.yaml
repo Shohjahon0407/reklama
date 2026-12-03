@@ -1,0 +1,17 @@
+name: developers
+title: Ulush kiritish asosida quruvchilarning elektron ro'yxati (PQ-4732)
+source_url: ''
+source_page: ''
+fetched_at: '2026-12-02T05:15:47+00:00'
+row_count: 0
+sha256: c52dbf97358d29a0b5515373707bdab3122d599ed8149c24249d40f92f87f823
+raw_sha256: null
+parser: yadro-registries/1
+verified: false
+todo: 'PQ-4732 bo''yicha ''ulush kiritish asosida qurish uchun mablag''larni jalb etuvchi quruvchilarning elektron ro''yxati'' ochiq ro''yxat (HTML/XLSX/CSV/API) sifatida topilmadi (2026-12-02). Nizom (lex.uz/docs/4831129, 2- va 6-bandlar): ro''yxat Qurilish va uy-joy kommunal xo''jaligi vazirligi elektron platformasida yuritiladi, platforma havolasi berilmagan. Tekshirildi: lex.uz/docs/4831129 va 4831140; gov.uz/oz/mc (''Shaffof qurilish'', ''Qurilish sohasida litsenziyalash'', ''Ijtimoiy ahamiyatga oid ma''lumotlar''); gov.uz/oz/nazoratmc ochiq ma''lumotlari; data.egov.uz qidiruvi (qurilish, ulush, quruvchi, uy-joy); reestr.uz (davlat axborot tizimlari reyestri, quruvchilar ro''yxati emas); raqobat.gov.uz va anhor.uz 2026-01-21 jarima xabarlari (ro''yxat havolasi yo''q); web qidiruv (o''zbek va rus tilida). Ro''yxat ochiq e''lon qilinmaguncha quruvchi reklamasi reyestr bo''yicha tekshirilmaydi: natija not_applicable (registry_unavailable), inspektor tekshiradi.'
+notes: null
+publisher: '-'
+services:
+- developer
+as_of: null
+raw_files: []

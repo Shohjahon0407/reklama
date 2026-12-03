@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "partials/post_message.html" import message %}
+{% from "partials/avatar.html" import avatar %}
+{% block title %}Buzilishlar{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Buzilishlar</h1>
+  <details class="secondary-menu">
+    <summary>Batafsil</summary>
+    <div class="surface secondary-menu-links"><a href="/evidence">Dalil paketlari</a><a href="/violations">Barcha qoidaviy signallar</a></div>
+  </details>
+</div>
+<nav class="view-tabs" aria-label="Buzilish natijalari">
+  <a href="/findings{{ query(params, tab='confirmed', channel=None, page=None) }}"{% if tab == 'confirmed' %} aria-current="page"{% endif %}>Dalili tasdiqlangan</a>
+  <a href="/findings{{ query(params, tab='review', channel=None, page=None) }}"{% if tab == 'review' %} aria-current="page"{% endif %}>Tekshiruv kerak</a>
+</nav>
+{% if not core_info.available %}
+<p class="notice">{{ core_info.message }}</p>
+{% elif tab == 'confirmed' and not can_confirm %}
+<p class="notice">Bu nusxada tasdiqlangan signal holati mavjud emas.</p>
+{% else %}
+<form class="inline-filter surface" method="get" aria-label="Signallar davri">
+  {% if day %}<input type="hidden" name="day" value="{{ day }}">{% endif %}
+  <input type="hidden" name="tab" value="{{ tab }}">
+  {% if channel %}<input type="hidden" name="channel" value="{{ channel }}">{% endif %}
+  <label>Davr <select name="period"><option value="all">Jami</option><option value="today" {{ 'selected' if period == 'today' else '' }}>Bugun</option></select></label>
+  <label><input type="checkbox" name="all_scopes" value="1" {{ 'checked' if all_scopes else '' }}>Doiradan tashqarilar ham</label>
+  {% if day %}<span class="muted">{{ day.strftime('%d.%m.%Y') }} · Toshkent vaqti</span>
+  <a href="/findings{{ query(params, day=None, period=None, page=None) }}">Sanani tozalash</a>{% endif %}
+  <button type="submit">Ko'rsatish</button>
+</form>
+{% if not channel %}
+<div class="results-bar"><strong>{{ data.channels|length }} ta kanal</strong></div>
+<ul class="channel-list">
+  {% for ch in data.channels %}
+  <li>
+    <a class="surface findings-channel" href="/findings{{ query(params, channel=ch.username, tab=tab, page=None) }}">
+      {{ avatar(ch.title or ch.username, ch.avatar_url) }}
+      <span class="channel-name"><strong>{{ ch.title or ch.username }}</strong><span class="muted">@{{ ch.username }}</span></span>
+      <span class="result-count"><strong>{{ ch.count|num }}</strong> ta reklama <span aria-hidden="true">→</span></span>
+    </a>
+  </li>
+  {% else %}<li class="surface feed-empty">Bu davrda mos reklama topilmadi.</li>{% endfor %}
+</ul>
+{% else %}
+<div class="results-bar">
+  <h2>@{{ channel }}</h2>
+  <a href="/findings{{ query(params, channel=None, page=None) }}">← Kanallar ro'yxati</a>
+  <span class="muted">{{ data.total|num }} ta reklama</span>
+</div>
+<div class="feed-stream">
+  {% for post in data.posts %}
+  <article class="finding-card surface">
+    {{ message(post, post.message) }}
+    <section class="finding-summary" aria-label="Signal sabablari">
+      {% if post.analysis.summary_uz %}
+      <div class="finding-overview"><h3>Yadro xulosasi</h3><p>{{ post.analysis.summary_uz|scrub }}</p></div>
+      {% endif %}
+      {% if tab == 'review' and post.analysis.review_reasons %}
+      <div class="review"><strong>Inspektor tekshiruvi kerak</strong>
+        <ul>{% for reason in post.analysis.review_reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      {% for reason in data.reasons.get(post.analysis.id, []) %}
+      <div class="finding-reason">
+        <div class="finding-reason-title"><h3>{{ reason.rule }}</h3><span class="badge {{ reason.severity }}">Xavf {{ reason.severity|label('severity') }}</span></div>
+        {% if reason.explanation %}<p>{{ reason.explanation|scrub }}</p>{% endif %}
+        {% if reason.quote %}
+        <blockquote>{{ reason.quote }}</blockquote>
+        <p class="muted">{{ "Iqtibos tasdiqlangan" if reason.verified_evidence else "Iqtibos tekshiruv talab qiladi" }}</p>
+        {% endif %}
+        <div class="finding-links">
+          {% for ref in reason.refs if ref %}
+          <a href="/sources/{{ ref.ref }}">{{ ref.label }}</a>
+          {% endfor %}
+          {% if reason.refs %}<span class="badge {{ 'ok' if reason.source_verified else 'warn' }}">{{ "Manba tasdiqlangan" if reason.source_verified else "Manbani tekshirish kerak" }}</span>{% endif %}
+          <a class="finding-detail-link" href="/items/{{ post.id }}#v-{{ reason.id }}">Dalil va tafsilotlar →</a>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+  </article>
+  {% else %}<p class="surface feed-empty">Bu kanal bo'yicha mos reklama topilmadi.</p>{% endfor %}
+</div>
+{% if data.page > 1 or data.more %}
+<nav class="pager" aria-label="Reklama sahifalari">
+  {% if data.page > 1 %}<a href="/findings{{ query(params, page=data.page - 1) }}">← Oldingi</a>{% endif %}
+  <span>{{ data.page }}-sahifa</span>
+  {% if data.more %}<a href="/findings{{ query(params, page=data.page + 1) }}">Keyingi →</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

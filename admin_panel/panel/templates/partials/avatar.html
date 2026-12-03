@@ -1,0 +1,3 @@
+{% macro avatar(title, url=none) %}
+<span class="channel-avatar" aria-hidden="true">{% if url %}<img src="{{ url }}" alt="" loading="lazy" width="44" height="44">{% else %}{{ title[:1]|upper }}{% endif %}</span>
+{% endmacro %}

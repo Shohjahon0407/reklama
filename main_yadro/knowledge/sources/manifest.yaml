@@ -1,0 +1,16 @@
+# Law texts the rules refer to. `python -m yadro sources fetch` downloads them from lex.uz verbatim
+# into knowledge/sources/<key>/ (never written from memory). A person compares each file with
+# lex.uz and sets `verified: true`; files marked verified are not overwritten without --force.
+documents:
+  - key: reklama_qonuni
+    title: "O‘zbekiston Respublikasining “Reklama to‘g‘risida”gi Qonuni (O‘RQ-776, 07.06.2022)"
+    url: https://lex.uz/uz/docs/-6052631
+    articles: [2, 5, 6, 16, 17, 18, 21, 27, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 46, 47, 49]
+  - key: davlat_tili_qonuni
+    title: "O‘zbekiston Respublikasining “Davlat tili haqida”gi Qonuni"
+    url: https://lex.uz/uz/docs/-121051
+    articles: [20]
+  - key: pq_4732
+    title: "O‘zbekiston Respublikasi Prezidentining 27.05.2020 yildagi PQ-4732-son qarori (ulush kiritish asosida qurish)"
+    url: https://lex.uz/uz/docs/-4831129
+    points: [2]

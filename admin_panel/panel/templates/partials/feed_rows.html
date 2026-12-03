@@ -1,0 +1,33 @@
+{% from "partials/post_message.html" import message %}
+{% for it in rows %}
+<article data-item="{{ it.id }}" class="feed-card{{ ' fresh' if row_class|default('') == 'fresh' else '' }}">
+  {{ message(it, it.message) }}
+  <div class="feed-review">
+    <a class="feed-post-id" href="/items/{{ it.id }}">{{ it.external_ref }}</a>
+    {% set a = it.analysis %}
+    <div class="row-badges">
+      {% if a %}<span class="badge {{ a.risk_level or 'none' }}">xavf: {{ a.risk_level|label('risk') }}</span>{% endif %}
+      <span class="badge {{ 'err' if it.analysis_status == 'error' else ('ok' if it.analysis_status == 'done' else '') }}">{{ it.analysis_status|label('analysis_status') }}</span>
+    </div>
+    {% if a %}
+    {% if a.summary_uz %}<h3>Yadro xulosasi</h3><p class="feed-summary">{{ a.summary_uz|scrub }}</p>{% endif %}
+    <div class="row-badges">
+      {% if a.is_ad %}<span class="badge ad">reklama</span>{% endif %}
+      {% if a.needs_review %}<span class="badge warn">inspektor tekshiruvi kerak</span>{% endif %}
+      {% if a.violations %}<span class="badge err">{{ a.violations }} signal{% if a.verified_violations != a.violations %} · {{ a.verified_violations }} iqtibosi tasdiqlangan{% endif %}</span>{% endif %}
+    </div>
+    <details class="feed-analysis-more"><summary>Tahlil tafsilotlari</summary>
+    <div class="row-badges">
+      {% for cat in a.categories %}<span class="badge">{{ cat }}</span>{% endfor %}
+      {% if a.precedents %}<span class="badge warn" title="Raqobat qo'mitasi avval jarimaga tortgan nom bilan mos">⚑ ilgari jarimaga tortilgan</span>{% endif %}
+      {% if a.scope and a.scope != 'uz' %}<span class="badge {{ 'warn' if a.scope == 'out_of_scope' else '' }}">doira: {{ a.scope|label('scope') }}</span>{% endif %}
+      {% if a.triage_tier and a.triage_tier != 'full' %}<span class="badge" title="Tahlil saralashi">triage: {{ a.triage_tier }}</span>{% endif %}
+      {% if a.stale %}<span class="badge warn">eski versiya tahlili</span>{% endif %}
+      {% if it.fetched_at %}<span class="muted">Olindi {{ it.fetched_at|tk }}</span>{% endif %}
+    </div>
+    </details>
+    {% endif %}
+    {% if not a and it.fetched_at %}<div class="muted">Olindi {{ it.fetched_at|tk }}</div>{% endif %}
+  </div>
+</article>
+{% endfor %}
